@@ -1,0 +1,5 @@
+node_modules/
+.env*
+*.tgz
+instructions.improved.md
+.DS_Store
