@@ -3,7 +3,7 @@
 An open source leasing AI agent that tests itself on hard renter questions and improves its own instructions. Use the agent it comes with, or point it at the one you already have.
 
 ```bash
-npx github:abhishekrajpura/lease-ai-agent demo
+npx lease-ai-agent demo
 ```
 
 That runs offline in a few seconds, with no account. You need [Node.js](https://nodejs.org) 20 or newer.
@@ -25,7 +25,7 @@ AI leasing agents answer renters all day, and some of the answers get a landlord
 ## Start
 
 ```bash
-npm install -g github:abhishekrajpura/lease-ai-agent
+npm install -g lease-ai-agent
 ```
 
 1. In an empty folder, run `lease-ai-agent init`. It creates `lease-ai-agent.json` and `instructions.md`.
