@@ -693,8 +693,9 @@
     const edited = new Set(out.flatMap(o => o._edited || []));
     const usedFields = FIELDS.filter(f => col(f.key) >= 0 || f.key === 'status' || (houses && f.key === 'unit') || edited.has(f.key) || (f.key === 'property' && out.some(o => o.property)));
     const extras = table.header.flatMap((h, j) => (map[j] ? [] : [j]));
-    const head = [...usedFields.map(f => f.key), ...(out.some(o => o.mtm) ? ['month_to_month'] : []), ...extras.map(j => 'extra_' + normHeader(table.header[j]).replace(/ /g, '_')), 'load_status', 'notes'];
-    const toCsv = list => [head.join(',')].concat(list.map(o => [...usedFields.map(f => o[f.key]), ...(out.some(x => x.mtm) ? [o.mtm ? 'yes' : ''] : []), ...extras.map(j => o._extra[j]), ({ ok: 'ready', warn: 'review', error: 'blocked' })[o._sev], o._issues.map(i => i.msg).join(' | ')].map(csvCell).join(','))).join('\n');
+    const hasMtm = out.some(o => o.mtm);
+    const head = [...usedFields.map(f => f.key), ...(hasMtm ? ['month_to_month'] : []), ...extras.map(j => 'extra_' + normHeader(table.header[j]).replace(/ /g, '_')), 'load_status', 'notes'];
+    const toCsv = list => [head.join(',')].concat(list.map(o => [...usedFields.map(f => o[f.key]), ...(hasMtm ? [o.mtm ? 'yes' : ''] : []), ...extras.map(j => o._extra[j]), ({ ok: 'ready', warn: 'review', error: 'blocked' })[o._sev], o._issues.map(i => i.msg).join(' | ')].map(csvCell).join(','))).join('\n');
     const template = { name: opts.templateName || 'rent-roll-mapping', province, header_line: table.headerLine, date_order: Object.fromEntries(['lease_start', 'lease_end'].filter(k => col(k) >= 0).map(k => [k, orderFor(k)])), columns: Object.fromEntries(table.header.map((h, j) => [h, map[j] || null])) };
     steps.export = { log: [`Wrote ${counts.ready + counts.review} rows in the standard format: ${counts.ready} ready to load, ${counts.review} with notes.${counts.blocked ? ` Kept ${counts.blocked} held-back row${counts.blocked === 1 ? '' : 's'} out, in a separate file.` : ''}`, 'Saved the column mapping as a template so the next export from this client loads in one step.'] };
 
