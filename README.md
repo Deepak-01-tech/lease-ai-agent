@@ -1,6 +1,6 @@
 # Lease AI Agent
 
-> **This branch is step 2 of 6 and has: audit, rent roll.** The finished version, with all six agents, is on the [`agent/onboard`](https://github.com/abhishekrajpura/lease-ai-agent/tree/agent/onboard) branch. This page describes that version.
+> **This branch is step 3 of 6 and has: audit, rent roll, documents.** The finished version, with all six agents, is on the [`agent/onboard`](https://github.com/abhishekrajpura/lease-ai-agent/tree/agent/onboard) branch. This page describes that version.
 
 Six AI agents for a property office. They run on your own computer, use the Claude Code login you already have, and get better each time you correct them. There is no API key to set up.
 

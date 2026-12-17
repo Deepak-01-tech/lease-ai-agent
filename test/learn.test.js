@@ -35,7 +35,7 @@ test('a damaged memory file is named, never repeated or overwritten', async t =>
 });
 test('learn: shows progress for every agent and refuses unknown ones', async t => {
   const dir = folder(t), r = await cli(dir, ['learn']);
-  for (const a of ['rentroll']) assert.ok(r.out.includes(a));
+  for (const a of ['rentroll', 'docs']) assert.ok(r.out.includes(a));
   assert.equal((await cli(dir, ['learn', 'nope'])).code, 2);
-  assert.match((await cli(dir, ['learn', 'rentroll', '--undo'])).out, /no change to undo/);
+  assert.match((await cli(dir, ['learn', 'docs', '--undo'])).out, /no change to undo/);
 });
