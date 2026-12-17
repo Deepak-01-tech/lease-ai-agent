@@ -4,6 +4,8 @@
       "Bash(node bin/lease-ai-agent.js rentroll:*)",
       "Bash(node bin/lease-ai-agent.js docs:*)",
       "Bash(node bin/lease-ai-agent.js quotes:*)",
+      "Bash(node bin/lease-ai-agent.js reply-check:*)",
+      "Bash(node bin/lease-ai-agent.js topics:*)",
       "Bash(node bin/lease-ai-agent.js learn:*)"
     ],
     "ask": [

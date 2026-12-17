@@ -18,6 +18,9 @@ test('the commands Claude runs without asking stay out of rent rolls and other f
     ['docs', '--in', '..', 'Jane'],
     ['quotes', 'inbox/rentrolls/roll.txt'],
     ['learn', 'docs', path.join(outside, 'l.json')],
+    ['reply-check', 'inbox/rentrolls/roll.txt'],
+    ['learn', 'replies', 'inbox/rentrolls/roll.txt'],
+    ['topics', '--settings', 'inbox/rentrolls/roll.txt'],
   ]) {
     const r = await cli(dir, args);
     assert.equal(r.code, 2, args.join(' ') + r.out);
