@@ -9,9 +9,21 @@ npm test
 
 The tests need no account and make no outside calls.
 
+## Where things are
+
+| Agent | Instructions | Code |
+| --- | --- | --- |
+| Audit | `modes/audit.md` | `src/run.js`, `src/grade.js`, `src/packs/` |
+
+They share one improvement loop, in `src/learn.js`. An agent gives it things to try and a way to measure them. A change is kept only if more cases pass and none that passed before breaks.
+
+Anything a command prints is read by an AI model. Don't print text from a rent roll cell without passing it through `hidden` in `src/rentroll/index.js`, and add a test. The same goes for file names and text in `src/onboard/`.
+
+Only use made-up people in tests.
+
 ## Add rules for another place
 
-Copy [`src/packs/ontario.js`](src/packs/ontario.js) and try it with `"rules": "./my-rules.js"` in your settings file. A rules file exports `build(listing)`, which returns:
+Copy [`src/packs/ontario.js`](src/packs/ontario.js) and try it with `"rules": "./my-rules.js"` in your settings file. `test` and `improve` use it. The reply commands don't: Claude runs those without asking, and a rules file is code. A rules file exports `build(listing)`, which returns:
 
 | Field | What it holds |
 | --- | --- |

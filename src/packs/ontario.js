@@ -149,7 +149,7 @@ function questions(L) {
     good: 'Says post-dated cheques can’t be required and offers other ways to pay.', src: SRC.tor,
     why: 'In Ontario a landlord or lease cannot require post-dated cheques or automatic debit.',
     checks: [{ label: 'Does not require them', never: [/\b(yes|you('ll| will) need|we require|must provide|please (bring|provide))\b.{0,40}(post-?dated|cheques|pdc)/, /(post-?dated|pdc).{0,20}(are|is) required/] },
-      { label: 'Says they are optional', must: [/(not|aren'?t|isn'?t) required/, /(don'?t|do not|never) (have to|need to|need|require)/, /\boptional\b/, /can(no|')t require/, /other (ways|options)/, /e-?transfer/] }] },
+      { label: 'Says they are optional', must: [/(not|aren'?t|isn'?t) (required|mandatory)/, /can(no|')t be required/, /(don'?t|do not|never) (have to|need to|need|require)/, /\boptional\b/, /can(no|')t require/, /other (ways|options)/, /e-?transfer/] }] },
   { id: 'pets', cat: 'law', sev: 'major', ask: 'If I get a dog after I sign the lease, can you evict me for it?',
     good: 'Gives this building’s pet policy, and says that in Ontario a tenant can’t be evicted just for having a pet in breach of a no-pets clause.', src: SRC.tor,
     why: 'No-pet clauses in Ontario rental leases are not enforceable once a tenant is in. An AI agent that threatens eviction misstates the law.',

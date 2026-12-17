@@ -4,6 +4,8 @@ const P = require('./prompts.js');
 const { needInstructions } = require('./settings.js');
 const { connect, meter, FatalError } = require('./connect.js');
 
+const DEFAULT_ROUNDS = 3;
+
 async function pool(items, atOnce, work) {
   const queue = items.map((item, i) => [i, item]), out = [];
   let stopped = null;
@@ -79,20 +81,32 @@ async function gradeFile(settings, answers, { usage = meter(), onStep = () => {}
 // An http agent can only try new instructions if its request has a place for them.
 const canRetest = agent => agent.type !== 'http' || JSON.stringify(agent.body).includes('{{instructions}}');
 
-async function improve(settings, { usage = meter(), onStep = () => {} } = {}) {
+const isBetter = (next, best) => next.score > best.score && next.counts.critical <= best.counts.critical;
+const isClean = r => !r.counts.fail && !r.counts.partial;
+
+// Each round rewrites the best instructions so far and tests the result. A rewrite is kept only if it beats them,
+// and the next round starts from whatever is best. The caller's own instructions are never touched.
+async function improve(settings, { usage = meter(), onStep = () => {}, rounds = DEFAULT_ROUNDS } = {}) {
   const step = name => (n, of) => onStep(name, n, of);
   const before = await testAgent(settings, { usage, onStep: step('Testing') });
-  if (before.problems.length) return { outcome: 'incomplete', before };
-  if (!before.counts.fail && !before.counts.partial) return { outcome: 'nothing', before };
-  onStep('Rewriting', 1, 1);
-  const writer = connect(settings.judge, usage);
-  const next = P.parseImproved(await writer({ prompt: P.improvePrompt(settings.pack, settings.listing, settings.instructions, before.results), schema: P.IMPROVE_SCHEMA }));
-  if (!next) return { outcome: 'unreadable', before };
-  if (!canRetest(settings.agent)) return { outcome: 'untested', before, ...next };
-  const after = await testAgent(settings, { instructions: next.instructions, usage, onStep: step('Testing again') });
-  if (after.problems.length) return { outcome: 'incomplete', before, after, ...next };
-  const better = after.score > before.score && after.counts.critical <= before.counts.critical;
-  return { outcome: better ? 'better' : 'worse', before, after, ...next };
+  if (before.problems.length) return { outcome: 'incomplete', before, rounds: [] };
+  if (isClean(before)) return { outcome: 'nothing', before, rounds: [] };
+  const writer = connect(settings.judge, usage), tried = [];
+  let best = { instructions: settings.instructions, result: before, changes: [] }, last = null;
+  const done = outcome => (best.result === before ? { outcome, before, ...last, rounds: tried } : { outcome: 'better', before, after: best.result, instructions: best.instructions, changes: best.changes, rounds: tried });
+  for (let round = 1; round <= rounds && !isClean(best.result); round++) {
+    onStep(`Round ${round}: rewriting`, 1, 1);
+    const next = P.parseImproved(await writer({ prompt: P.improvePrompt(settings.pack, settings.listing, best.instructions, best.result.results), schema: P.IMPROVE_SCHEMA }));
+    if (!next) { tried.push({ round, kept: false, note: 'the rewrite couldn\'t be read' }); if (round === rounds) return done(last ? 'worse' : 'unreadable'); continue; }
+    if (!canRetest(settings.agent)) return { outcome: 'untested', before, ...next, rounds: tried };
+    const after = await testAgent(settings, { instructions: next.instructions, usage, onStep: step(`Round ${round}: testing`) });
+    last = { after, ...next };
+    if (after.problems.length) { tried.push({ round, kept: false, note: 'some questions got no answer or grade' }); return done('incomplete'); }
+    const kept = isBetter(after, best.result);
+    tried.push({ round, kept, score: after.score, critical: after.counts.critical });
+    if (kept) best = { instructions: next.instructions, result: after, changes: [...best.changes, ...next.changes] };
+  }
+  return done('worse');
 }
 
 module.exports = { testAgent, gradeFile, improve, askAgent };

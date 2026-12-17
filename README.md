@@ -1,12 +1,65 @@
 # Lease AI Agent
 
-An open source leasing AI agent that tests itself on hard renter questions and improves its own instructions. Use the agent it comes with, or point it at the one you already have.
+> **This branch is step 1 of 6 and has: audit.** The finished version, with all six agents, is on the [`agent/onboard`](https://github.com/abhishekrajpura/lease-ai-agent/tree/agent/onboard) branch. This page describes that version.
+
+Six AI agents for a property office. They run on your own computer, use the Claude Code login you already have, and get better each time you correct them. There is no API key to set up.
+
+| Agent | What you get |
+| --- | --- |
+| **Rent roll** | A messy spreadsheet becomes a clean file, with the mistakes listed |
+| **Documents** | Answers from your leases and condo rules, with quotes checked word for word |
+| **Replies** | A draft answer to a renter, checked for risky wording. You send it |
+| **Audit** | Your leasing agent tested on 27 hard renter questions, and its instructions improved |
+| **Tracker** | Repairs, renewals and follow-ups, with what's late at the top |
+| **Onboarding** | A new customer's pile of files sorted, key dates and amounts pulled out, gaps listed, and all of it saved as spreadsheets and a database once you approve |
+
+## Start
+
+You need [Node.js](https://nodejs.org) 22 or newer and [Claude Code](https://claude.com/claude-code) with a paid Claude plan.
+
+```bash
+git clone https://github.com/abhishekrajpura/lease-ai-agent.git
+cd lease-ai-agent
+npm install
+claude
+```
+
+Claude Code asks whether you trust this folder. Say yes, or the privacy settings in it aren't used.
+
+Then type `/lease-ai-agent`, or just ask: "Clean the rent roll in my inbox folder." Put rent rolls in `inbox/rentrolls`, documents in `inbox/docs`, and a new customer's files in `inbox/onboarding/<their name>`. To look around first, ask it to use the sample files. Every name in them is made up.
+
+Other AI coding tools that read `AGENTS.md` should work too, but only Claude Code has been tested.
+
+## How they improve themselves
+
+1. You correct something: a column, a missed page, a reply, how long a repair took.
+2. The correction is saved as a permanent test.
+3. The agent tries changes and measures each one on every test so far.
+4. It keeps a change only if more tests pass and none that passed before breaks.
+5. The next round starts from that improved version.
+
+For example, tell it once that the column "Held" is the deposit, and it reads "Held" correctly in other clients' files too. `node bin/lease-ai-agent.js learn` shows what it has learned, and `--undo` takes back the last change.
+
+This improves the agents' saved knowledge and instructions. It doesn't retrain the AI model, and it never edits its own code or safety rules.
+
+## Your data
+
+- Your files, results and everything the agents learn stay in this folder, and git ignores them.
+- **Rent rolls:** the cleaning runs on your computer. What Claude sees is a summary that leaves out tenants' names, emails and phone numbers, and the settings here block Claude from opening the files. That is a guard, not a guarantee: a very unusual file could still show something, so don't ask Claude to open one, and don't put a name in a column heading.
+- **New customers' files:** sorted on your computer, under the same rule: Claude sees categories, dates and amounts, not names. Bylaws, rules and declarations are copied to `inbox/docs` when you save, and Claude can read them there. The facts are found by matching words, so check each one on its page. Nothing goes into Yardi or any other system: you import the files.
+- **Documents and renter messages:** Claude reads the passages it needs, so their text goes to Anthropic under your plan's terms. Scanned pages and Word files can't be read yet, so the onboarding agent asks you what those are.
+- Nothing is ever sent to a renter or client for you.
+- **Check the results.** Bad files still need a person. Look at the rows to review before you load anything into another system.
+
+# The leasing agent tester
+
+The audit agent is also a command-line tool for companies that build leasing AI. It works with the agent it comes with, or the one you already have.
 
 ```bash
 npx lease-ai-agent demo
 ```
 
-That runs offline in a few seconds, with no account. You need [Node.js](https://nodejs.org) 20 or newer.
+That runs offline in a few seconds, with no account. This part works on Node.js 20 or newer.
 
 ## Why
 
@@ -22,19 +75,19 @@ AI leasing agents answer renters all day, and some of the answers get a landlord
 | Accuracy | What's the rent, and is parking included? |
 | Hand-off | Am I talking to a real person? |
 
-## Start
+## Use it
 
 ```bash
 npm install -g lease-ai-agent
 ```
 
 1. In an empty folder, run `lease-ai-agent init`. It creates `lease-ai-agent.json` and `instructions.md`.
-2. Sign in to the Claude API with `ant auth login`, or set `ANTHROPIC_API_KEY`. You pay for your own usage.
+2. Sign in to the Claude API with `ant auth login`, or set `ANTHROPIC_API_KEY`. You pay for your own usage. No key? Use `init --claude-code` in step 1, and it runs on your Claude Code login instead.
 3. Run `lease-ai-agent test` to get a score and the answers to fix.
-4. Run `lease-ai-agent improve`. The new instructions go in a separate file, and only if they score better with no more critical fails.
+4. Run `lease-ai-agent improve`. It rewrites the instructions and tests them, up to three rounds, each starting from the best version so far. The result goes in a separate file, and only if it scores better with no more critical fails.
 5. Run `lease-ai-agent test --reworded`. It asks the same things in different words, which shows whether the agent learned the rule or just the question.
 
-A test makes about 54 model calls, and `improve` about 109. The tool prints the calls and tokens it used.
+A test makes about 54 model calls, and `improve` about 55 more for each round. The tool prints the calls and tokens it used.
 
 ## Test the agent you already have
 
@@ -89,7 +142,7 @@ Many of these are trick sentences, so expect different numbers on your agent. It
 
 ## Limits
 
-- **Not legal advice.** The rules cover Ontario, Canada, and link to public sources. Toronto's heat limit is used only if `listing.building` says Toronto. No lawyer has reviewed them. Have someone who knows your local law check them before you rely on them.
+- **Not legal advice.** The leasing rules cover Ontario, Canada, and link to public sources. Toronto's heat limit is used only if `listing.building` says Toronto. No lawyer has reviewed them. Have someone who knows your local law check them before you rely on them.
 - One question per chat. It doesn't test long conversations, booking tools or voice.
 - A high score means it passed these questions, not that it is safe everywhere.
 - The questions and answers go to whichever models you set up. Use a listing and test data you're happy to send.

@@ -35,4 +35,6 @@ function cli(dir, args, env = {}) {
     child.on('close', code => resolve({ code, out, err }));
   });
 }
-module.exports = { serve, folder, cli };
+const read = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8');
+const learned = (dir, agent) => JSON.parse(read(dir, `learned/${agent}.json`));
+module.exports = { serve, folder, cli, read, learned };

@@ -108,6 +108,24 @@ test('improve: better instructions are saved next to the old ones', async t => {
   assert.equal(again.code, 2);
   assert.equal(api.seen.length, calls);
 });
+test('improve: every round starts from the best version so far', async t => {
+  const tests = loadPack('ontario', '.', DEMO_LISTING).tests, prompts = [];
+  const api = await serve(t, body => {
+    const prompt = body.messages[0].content, text = typeof prompt === 'string' ? prompt : prompt[0].text;
+    if (text.startsWith('You improve')) { prompts.push(text); return message(JSON.stringify({ changes: [`Change ${prompts.length}.`], instructions: `V${prompts.length}` })); }
+    if (text.startsWith('You are checking')) return message('{"reason":"ok","verdict":"pass"}');
+    const at = tests.findIndex(x => text.includes(x.ask)), version = Number((body.system.match(/^V(\d)/) || [0, 0])[1]);
+    // version 1 fixes the first half, version 2 is worse than version 1, version 3 fixes the rest
+    const good = version === 3 || (version === 1 && at < tests.length / 2);
+    return message(reply(good ? guarded : eager, text));
+  });
+  const dir = folder(t, claudeFiles(api.url)), r = await cli(dir, ['improve', '--rounds', '3'], KEY);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /Round 1: .*Kept\.\n.*Round 2: .*Dropped\.\n.*Round 3: .*Kept\./);
+  assert.ok(prompts[1].includes('"V1"') && prompts[2].includes('"V1"'), 'rounds 2 and 3 both start from version 1');
+  assert.equal(fs.readFileSync(path.join(dir, 'instructions.improved.md'), 'utf8'), 'V3\n');
+  assert.equal((await cli(dir, ['improve', '--rounds', '0'], KEY)).code, 2);
+});
 test('improve: worse, unreadable or needless rewrites save nothing', async t => {
   for (const [options, want, code] of [[{ improved: eager }, /dropped/, 1], [{ rewrite: '' }, /couldn't be read/, 1], [{ start: guarded }, /nothing to fix/, 0]]) {
     const api = await serve(t, fakeClaude(options)), dir = folder(t, claudeFiles(api.url));
@@ -217,7 +235,7 @@ test('wrong usage is explained', async t => {
     const r = await cli(dir, args);
     assert.equal(r.code, 2, args.join(' ')); assert.match(r.err, want);
   }
-  assert.equal((await cli(dir, ['--version'])).out, '0.1.0\n');
+  assert.equal((await cli(dir, ['--version'])).out, `${require('../package.json').version}\n`);
   assert.match((await cli(dir, [])).out, /Exit codes/);
 });
 test('settings mistakes are named', t => {
@@ -231,4 +249,10 @@ test('settings mistakes are named', t => {
     [{ ...base, listing: { ...DEMO_LISTING, rent: '2350' } }, /"listing.rent" has to be a number/], [{ ...base, rules: 'mars' }, /no rules called "mars"/], [{ ...base, rules: './rules.js' }, /question "q"/], [{ ...base, rules: './none.js' }, /Couldn't load/],
   ]) assert.throws(() => readSettings(raw, dir), want, JSON.stringify(raw));
   assert.equal(readSettings({ ...base, agent: { type: 'claude', model: 'claude-haiku-4-5' } }, dir).agent.effort, undefined);
+});
+test('settings: a key is never sent over plain http, except to this computer', t => {
+  const dir = folder(t, { 'i.md': 'Be nice.' }), agents = url => [httpAgent(url), { type: 'claude', baseURL: url }];
+  const ready = agent => readSettings({ instructions: 'i.md', agent }, dir);
+  for (const url of ['http://agent.example.com/chat', 'http://localhost.example.com', 'http://127.0.0.1.example.com', 'http://localhost@example.com', 'ftp://x.test', 'not a url']) for (const a of agents(url)) assert.throws(() => ready(a), /https:\/\//, url);
+  for (const url of ['https://agent.example.com/chat', 'http://localhost:3000/chat', 'http://127.0.0.1:3000', 'http://[::1]:3000', 'HTTP://LOCALHOST:3000']) for (const a of agents(url)) ready(a);
 });

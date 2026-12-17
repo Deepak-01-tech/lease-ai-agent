@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [],
+    "ask": [
+      "Edit(./src/**)",
+      "Edit(./bin/**)",
+      "Edit(./node_modules/**)",
+      "Edit(./.claude/**)",
+      "Edit(./lease-ai-agent.json)"
+    ],
+    "deny": [
+      "Read(./inbox/rentrolls/**)",
+      "Read(./output/rentrolls/**)",
+      "Read(./inbox/onboarding/**)",
+      "Read(./output/onboarding/**)"
+    ]
+  }
+}

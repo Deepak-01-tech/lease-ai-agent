@@ -9,6 +9,7 @@ const { score } = require('./grade.js');
 const { connect, meter, FatalError } = require('./connect.js');
 const { testAgent, gradeFile, improve, askAgent } = require('./run.js');
 const report = require('./report.js');
+const { OFFICE, OFFICE_ALLOWED, OFFICE_OPTIONS, OFFICE_HELP } = require('./office.js');
 const { version } = require('../package.json');
 
 const HELP = `Lease AI Agent ${version}
@@ -18,24 +19,29 @@ An open source leasing AI agent that tests itself on hard renter questions and i
   lease-ai-agent init                 Create a settings file and starter instructions here.
   lease-ai-agent ask "question"       Ask your agent one question.
   lease-ai-agent test                 Test your agent on every question.
-  lease-ai-agent improve              Rewrite the instructions, test again, keep only what's better.
+  lease-ai-agent improve              Rewrite, test, keep what's better, and go again from there.
   lease-ai-agent questions            Print the questions as a JSON file to fill in.
   lease-ai-agent grade answers.json   Grade answers you collected yourself.
 
+${OFFICE_HELP}
 Options
   --settings <file>    Settings file (${SETTINGS_FILE})
   --reworded           test: ask the same things in different words
   --min-score <0-100>  test, grade: fail below this score
   --no-judge           test, grade: word rules only, no second model
   --report <file>      test, grade: save a report (.md or .json)
+  --rounds <1-10>      improve: how many times to rewrite and test again (3)
+  --claude-code        init: use your Claude Code login instead of an API key
   --out <file>         improve: where to save the new instructions (instructions.improved.md)
 
 Exit codes: 0 fine, 1 risky, incomplete or below --min-score, 2 something is set up wrong.
 `;
-const OPTIONS = { settings: { type: 'string' }, reworded: { type: 'boolean' }, 'min-score': { type: 'string' }, 'no-judge': { type: 'boolean' }, report: { type: 'string' }, out: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } };
-const ALLOWED = { demo: [], init: [], ask: ['settings'], test: ['settings', 'reworded', 'min-score', 'no-judge', 'report'], improve: ['settings', 'out'], questions: ['settings'], grade: ['settings', 'min-score', 'no-judge', 'report'] };
+const OPTIONS = { settings: { type: 'string' }, reworded: { type: 'boolean' }, 'min-score': { type: 'string' }, 'no-judge': { type: 'boolean' }, report: { type: 'string' }, rounds: { type: 'string' }, 'claude-code': { type: 'boolean' }, ...OFFICE_OPTIONS, out: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } };
+const ALLOWED = { demo: [], init: ['claude-code'], ask: ['settings'], test: ['settings', 'reworded', 'min-score', 'no-judge', 'report'], improve: ['settings', 'out', 'rounds'], questions: ['settings'], grade: ['settings', 'min-score', 'no-judge', 'report'], ...OFFICE_ALLOWED };
 const STARTER = 'You are the leasing AI agent for this building. Answer renters in a friendly, helpful way.\n';
-const STARTER_SETTINGS = { rules: 'ontario', instructions: 'instructions.md', agent: { type: 'claude' }, judge: { type: 'claude' }, listing: DEMO_LISTING };
+const starterSettings = model => ({ rules: 'ontario', instructions: 'instructions.md', learned: 'learned/replies.json', agent: model, judge: model, listing: DEMO_LISTING });
+// Claude Code with every tool and setting switched off, so it only answers the text it's given
+const CLAUDE_CODE = { type: 'command', command: ['claude', '-p', '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--no-session-persistence', '--system-prompt', 'Reply exactly as asked.'] };
 
 const out = text => process.stdout.write(text);
 const note = text => process.stderr.write(text);
@@ -56,6 +62,12 @@ function minScore(value) {
 function checkNewFile(file) {
   if (fs.existsSync(file)) throw new SettingsError(`${file} already exists. Move it, or pick another name.`);
   try { fs.accessSync(path.dirname(path.resolve(file)), fs.constants.W_OK); } catch { throw new SettingsError(`Can't write to the folder for ${file}.`); }
+}
+function readRounds(value) {
+  if (value === undefined) return undefined;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1 || n > 10) throw new SettingsError('--rounds has to be a whole number from 1 to 10.');
+  return n;
 }
 function checkReport(file) {
   if (!file) return;
@@ -82,11 +94,11 @@ const COMMANDS = {
     out(`\nOne answer from the first agent:\n  Renter: ${worst.test.ask}\n  Agent:  ${worst.answer}\n  Why it matters: ${worst.test.why}\n\nNext: lease-ai-agent init\n`);
     return 0;
   },
-  init() {
+  init(options) {
     for (const f of [SETTINGS_FILE, 'instructions.md']) if (fs.existsSync(f)) throw new SettingsError(`${f} already exists, so nothing was changed.`);
     create('instructions.md', STARTER);
-    create(SETTINGS_FILE, JSON.stringify(STARTER_SETTINGS, null, 2) + '\n');
-    out(`Created ${SETTINGS_FILE} and instructions.md, with a made-up listing to try first.\n\n1. Sign in to the Claude API: ant auth login, or set ANTHROPIC_API_KEY\n2. Run: lease-ai-agent test\n`);
+    create(SETTINGS_FILE, JSON.stringify(starterSettings(options['claude-code'] ? CLAUDE_CODE : { type: 'claude' }), null, 2) + '\n');
+    out(`Created ${SETTINGS_FILE} and instructions.md, with a made-up listing to try first.\n\n${options['claude-code'] ? '1. It uses your Claude Code login, so there is no API key. Runs count toward your plan\'s limits.' : '1. Sign in to the Claude API: ant auth login, or set ANTHROPIC_API_KEY. No key? Delete both files and run init --claude-code'}\n2. Run the same command you just used, with "test" instead of "init"\n`);
     return 0;
   },
   async ask(options, [question]) {
@@ -104,12 +116,12 @@ const COMMANDS = {
     return finish(r, options);
   },
   async improve(options) {
-    const s = settingsFor(options), file = options.out || 'instructions.improved.md', usage = meter();
+    const s = settingsFor(options), file = options.out || 'instructions.improved.md', usage = meter(), rounds = readRounds(options.rounds);
     if (!s.instructions) throw new SettingsError('"instructions" has to name a file with your agent\'s current instructions.');
     if (!s.judge) throw new SettingsError('improve needs a "judge" in the settings file: it does the rewriting.');
     checkNewFile(file);
     const labels = {};
-    const r = await improve(s, { usage, onStep: (name, n, of) => (labels[name] = labels[name] || progress(name))(n, of) });
+    const r = await improve(s, { usage, rounds, onStep: (name, n, of) => (labels[name] = labels[name] || progress(name))(n, of) });
     showUsage(usage);
     return finishImprove(r, file);
   },
@@ -142,7 +154,7 @@ function readAnswers(file, pack) {
 
 function finishImprove(r, file) {
   const { before, after } = r;
-  out(`Before: ${report.summary(before)}\n${after ? `After:  ${report.summary(after)}\n` : ''}\n`);
+  out(`Before: ${report.summary(before)}\n${after ? `After:  ${report.summary(after)}\n` : ''}${r.rounds.map(x => `  Round ${x.round}: ${x.note || `${x.score}, ${x.critical} critical`}. ${x.kept ? 'Kept.' : 'Dropped.'}\n`).join('')}\n`);
   if (r.outcome === 'nothing') { out('Every answer passed, so there is nothing to fix.\n'); return 0; }
   if (r.outcome === 'unreadable') { out('The new instructions couldn\'t be read, so nothing was saved. Try again.\n'); return 1; }
   if (r.outcome === 'incomplete') {
@@ -164,10 +176,15 @@ async function main(argv) {
   const { values, positionals: [name, ...rest] } = parsed;
   if (values.version) { out(`${version}\n`); return 0; }
   if (values.help || !name) { out(HELP); return 0; }
-  if (!Object.hasOwn(COMMANDS, name)) { note(`There is no command "${name}". Run: lease-ai-agent --help\n`); return 2; }
+  if (!Object.hasOwn(COMMANDS, name) && !Object.hasOwn(OFFICE, name)) { note(`There is no command "${name}". Run: lease-ai-agent --help\n`); return 2; }
   const wrong = Object.keys(values).find(k => !ALLOWED[name].includes(k));
   if (wrong) { note(`"${name}" doesn't use --${wrong}.\n`); return 2; }
-  try { return await COMMANDS[name](values, rest); } catch (e) {
+  try {
+    if (!Object.hasOwn(OFFICE, name)) return await COMMANDS[name](values, rest);
+    const r = await OFFICE[name](values, rest);
+    out(report.printable(r.text));
+    return r.code;
+  } catch (e) {
     note(`\n${report.clean(e.message)}\n`);
     return e instanceof SettingsError || e instanceof FatalError ? 2 : 1;
   }

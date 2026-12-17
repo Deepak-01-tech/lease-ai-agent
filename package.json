@@ -1,16 +1,41 @@
 {
   "name": "lease-ai-agent",
-  "version": "0.1.0",
-  "description": "An open source leasing AI agent that tests itself on hard renter questions and improves its own instructions.",
+  "version": "0.2.0",
+  "description": "Six self-improving AI agents for property offices: rent rolls, documents, renter replies, leasing agent tests, a tracker and customer onboarding.",
   "license": "MIT",
   "author": "Abhishek Rajpura",
-  "repository": { "type": "git", "url": "git+https://github.com/abhishekrajpura/lease-ai-agent.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abhishekrajpura/lease-ai-agent.git"
+  },
   "bugs": "https://github.com/abhishekrajpura/lease-ai-agent/issues",
-  "keywords": ["proptech", "leasing", "ai-agent", "fair-housing", "evals", "claude", "ontario"],
+  "keywords": [
+    "proptech",
+    "leasing",
+    "ai-agent",
+    "fair-housing",
+    "evals",
+    "claude",
+    "ontario"
+  ],
   "main": "src/index.js",
-  "bin": { "lease-ai-agent": "bin/lease-ai-agent.js" },
-  "files": ["bin", "src"],
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test", "coverage": "node --test --experimental-test-coverage" },
-  "dependencies": { "@anthropic-ai/sdk": "^1.22.0" }
+  "bin": {
+    "lease-ai-agent": "bin/lease-ai-agent.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "read-excel-file": "^9.3.29",
+    "unpdf": "^3.1.0"
+  }
 }
