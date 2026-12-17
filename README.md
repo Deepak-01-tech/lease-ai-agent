@@ -2,6 +2,14 @@
 
 Seven AI agents for a property office. They run on your own computer, use the Claude Code login you already have, and get better each time you correct them. There is no API key to set up.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abhishekrajpura/lease-ai-agent/main/docs/flow-dark.svg">
+  <img src="https://raw.githubusercontent.com/abhishekrajpura/lease-ai-agent/main/docs/flow-light.svg" width="880" alt="A flow: you give a file or message to one of seven agents, it gives you a result, you check it, and your corrections are tested before the agent keeps them. The same list is in the table below.">
+</picture>
+
+<details>
+<summary>The seven agents as a list</summary>
+
 | Agent | What you get |
 | --- | --- |
 | **Rent roll** | A messy spreadsheet becomes a clean file, with the mistakes listed |
@@ -11,6 +19,8 @@ Seven AI agents for a property office. They run on your own computer, use the Cl
 | **Tracker** | Repairs, renewals and follow-ups, with what's late at the top |
 | **Onboarding** | A new customer's pile of files sorted, key dates and amounts pulled out, gaps listed, and all of it saved as spreadsheets and a database once you approve |
 | **Yardi reports** | Reports you export from Yardi checked against their own totals and each other, then combined into one table and a database |
+
+</details>
 
 ## Start
 
