@@ -1,7 +1,7 @@
 ---
 name: lease-ai-agent
-description: Property office agents that run on this PC and improve from corrections. Use for cleaning a rent roll, answering questions from condo or lease documents, drafting a reply to a renter, testing or improving a leasing agent, tracking repairs, renewals and follow-ups.
-argument-hint: "[rentroll | docs | reply | audit | tracker | learn] [details]"
+description: Property office agents that run on this PC and improve from corrections. Use for cleaning a rent roll, answering questions from condo or lease documents, drafting a reply to a renter, testing or improving a leasing agent, tracking repairs, renewals and follow-ups, or sorting a new customer's files.
+argument-hint: "[rentroll | docs | reply | audit | tracker | onboard | learn] [details]"
 ---
 
 # Lease AI Agent
@@ -15,6 +15,7 @@ Pick the agent from what the person typed, then read its file and follow it. The
 | Help answering a renter's message | `reply` | `modes/reply.md` |
 | A leasing agent tested or improved | `audit` | `modes/audit.md` |
 | Repairs, renewals or follow-ups logged, or "what's late?" | `tracker` | `modes/tracker.md` |
+| A new customer's or building's files sorted and checked | `onboard` | `modes/onboard.md` |
 | To see or undo what was learned | `learn` | `modes/learn.md` |
 
 With no request, show this menu in plain words and ask which one they need. If `node_modules` is missing, ask before running `npm install`.

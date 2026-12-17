@@ -7,6 +7,7 @@
       "Bash(node bin/lease-ai-agent.js reply-check:*)",
       "Bash(node bin/lease-ai-agent.js topics:*)",
       "Bash(node bin/lease-ai-agent.js tracker:*)",
+      "Bash(node bin/lease-ai-agent.js onboard:*)",
       "Bash(node bin/lease-ai-agent.js learn:*)"
     ],
     "ask": [

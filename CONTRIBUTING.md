@@ -18,6 +18,7 @@ The tests need no account and make no outside calls.
 | Replies | `modes/reply.md` | `src/replies.js`, `src/lesson.js` |
 | Audit | `modes/audit.md` | `src/run.js`, `src/grade.js`, `src/packs/` |
 | Tracker | `modes/tracker.md` | `src/tracker.js` |
+| Onboarding | `modes/onboard.md` | `src/onboard/` |
 
 They share one improvement loop, in `src/learn.js`. An agent gives it things to try and a way to measure them. A change is kept only if more cases pass and none that passed before breaks.
 

@@ -1,14 +1,15 @@
 'use strict';
-/* The office agents' commands: rent rolls, documents, replies, tracker and learning. */
+/* The office agents' commands: rent rolls, documents, replies, tracker, onboarding and learning. */
 const { rentroll, learnRentroll } = require('./rentroll/index.js');
 const { docs, quotes, learnDocs } = require('./docs/index.js');
 const { replyCheck, topics, learnReply } = require('./replies.js');
 const { tracker, learnTracker } = require('./tracker.js');
+const { onboard, learnOnboard } = require('./onboard/index.js');
 const { load, undo, locked } = require('./learn.js');
 const { SettingsError } = require('./settings.js');
 
-const AGENTS = { rentroll: learnRentroll, docs: learnDocs, replies: learnReply, tracker: () => learnTracker() };
-const CAN_UNDO = ['rentroll', 'docs', 'replies']; // the tracker only repeats what its finished jobs say
+const AGENTS = { rentroll: learnRentroll, docs: learnDocs, replies: learnReply, tracker: () => learnTracker(), onboard: () => learnOnboard() };
+const CAN_UNDO = ['rentroll', 'docs', 'replies', 'onboard']; // the tracker only repeats what its finished jobs say
 
 function progress(name) {
   const m = load(name), last = m.history.slice(-3).map(h => `    ${h.at.slice(0, 10)} ${h.note || `${h.from} to ${h.to} of ${h.of} right${h.kept.length ? `, learned ${h.kept.join(', ')}` : ', nothing new kept'}`}`);
@@ -23,14 +24,14 @@ async function learn(options, [name, ...rest]) {
   return { code: 0, text: back ? `Undid the last change to ${name}. ${back.rules.length} learned and ${back.cases.length} corrections now.\n` : `There is no change to undo for ${name}.\n` };
 }
 
-const OFFICE = { rentroll, docs, quotes, 'reply-check': replyCheck, topics, tracker, learn };
+const OFFICE = { rentroll, docs, quotes, 'reply-check': replyCheck, topics, tracker, onboard, learn };
 const OFFICE_ALLOWED = {
   rentroll: ['sample', 'province', 'map', 'fix', 'date-order', 'as-of', 'sheet', 'last-line', 'remember'], docs: ['in', 'sample'], quotes: ['in', 'sample'],
-  'reply-check': ['about'], topics: [], tracker: ['kind', 'due', 'unit', 'today'], learn: ['in', 'undo'],
+  'reply-check': ['about'], topics: [], tracker: ['kind', 'due', 'unit', 'today'], onboard: ['sample', 'as', 'save', 'check', 'remember'], learn: ['in', 'undo'],
 };
 const OFFICE_OPTIONS = {
   sample: { type: 'boolean' }, province: { type: 'string' }, map: { type: 'string', multiple: true }, fix: { type: 'string', multiple: true }, 'date-order': { type: 'string' }, 'as-of': { type: 'string' }, sheet: { type: 'string' }, 'last-line': { type: 'string' }, remember: { type: 'boolean' },
-  in: { type: 'string' }, about: { type: 'string' }, kind: { type: 'string' }, due: { type: 'string' }, unit: { type: 'string' }, today: { type: 'string' }, undo: { type: 'boolean' },
+  in: { type: 'string' }, about: { type: 'string' }, kind: { type: 'string' }, due: { type: 'string' }, unit: { type: 'string' }, today: { type: 'string' }, undo: { type: 'boolean' }, as: { type: 'string', multiple: true }, save: { type: 'boolean' }, check: { type: 'string' },
 };
 const OFFICE_HELP = `Office agents (in a copy of the GitHub repository, Claude Code runs them for you: type /lease-ai-agent)
   lease-ai-agent rentroll <file>      Clean a rent roll (.csv, .xlsx) and list what's wrong. Try --sample.
@@ -38,6 +39,7 @@ const OFFICE_HELP = `Office agents (in a copy of the GitHub repository, Claude C
   lease-ai-agent quotes <file>        Check that quotes are really on the pages they name.
   lease-ai-agent reply-check <file>   Check a drafted reply for risky wording. "topics" lists the topics.
   lease-ai-agent tracker              Open work, late first. Also: tracker add "what", tracker done <number>
+  lease-ai-agent onboard <customer>   Sort a new customer's files and find what's missing. Try --sample.
   lease-ai-agent learn                What each agent has learned. Also: learn <agent> <lesson file>, --undo
 
   rentroll options
@@ -49,8 +51,12 @@ const OFFICE_HELP = `Office agents (in a copy of the GitHub repository, Claude C
   --sheet "name"             Which sheet of an Excel file, by name or number
   --last-line <number>       Stop reading here, when another table follows
   --remember                 Use these columns next time
+  onboard options
+  --as "3=minutes"            Say what a file is. "3=minutes:council notes" also teaches it the words
+  --save --check <code>      Save it all, once a person has approved. The code is in the preview
+  --remember                 Learn from the --as corrections
   other options
-  --sample                   rentroll, docs, quotes: use made-up files
+  --sample                   rentroll, docs, quotes, onboard: use made-up files
   --in <folder>              docs, quotes, learn docs: another folder here (inbox/docs)
   --about <topics>           reply-check: topics to check in full, like deposit,pets
   --kind, --unit, --due      tracker add: the kind of job, the unit and the deadline

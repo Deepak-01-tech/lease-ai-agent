@@ -1,6 +1,6 @@
 # Lease AI Agent
 
-Agents for a property office, run from this folder by an AI coding tool such as Claude Code. There is no API key: they use the login the person already has.
+Six agents for a property office, run from this folder by an AI coding tool such as Claude Code. There is no API key: they use the login the person already has.
 
 When someone asks for property work (a rent roll, a document question, a reply to a renter, a leasing agent test, open repairs or renewals, a new customer's files), read `.claude/skills/lease-ai-agent/SKILL.md` and follow it. In Claude Code they can also type `/lease-ai-agent`.
 
