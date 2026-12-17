@@ -173,4 +173,4 @@ async function readRoll(file) {
   return { run: E.run(rows, { today: today(), aliases: memory.rules, province: (known && known.province) || undefined, dateHint: known && known.dateOrder, mapping: known && known.map }), confirmed: !!known };
 }
 
-module.exports = { readRoll, rentroll, improve, learnRentroll: () => ({ code: 0, text: learned(learnNow(load('rentroll'))) }), hidden };
+module.exports = { unitName, readRoll, rentroll, improve, learnRentroll: () => ({ code: 0, text: learned(learnNow(load('rentroll'))) }), hidden };

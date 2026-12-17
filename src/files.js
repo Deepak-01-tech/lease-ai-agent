@@ -8,8 +8,8 @@ const OWNER_FOLDER = 0o700, OWNER_FILE = 0o600; // these hold tenants' details, 
 const MIN_PAGE_TEXT = 20; // fewer letters than this and the page is almost certainly a scanned image
 
 // Claude can run the document, reply and learning commands without asking, so they only open files in this folder,
-// and never the rent rolls or a new customer's files.
-const PRIVATE = ['rentrolls', 'onboarding'].flatMap(f => [path.join('inbox', f), path.join('output', f)]);
+// and never the rent rolls, Yardi reports or a new customer's files.
+const PRIVATE = ['rentrolls', 'onboarding', 'yardi'].flatMap(f => [path.join('inbox', f), path.join('output', f)]);
 const within = (parent, child) => { const r = path.relative(parent.toLowerCase(), child.toLowerCase()); return r.split(path.sep)[0] !== '..' && !path.isAbsolute(r); };
 function checkInside(target) {
   let real;
@@ -20,9 +20,12 @@ function checkInside(target) {
 }
 function checkAllowed(target) {
   const { here, real } = checkInside(target);
-  if (PRIVATE.some(p => within(path.join(here, p), real))) throw new SettingsError(`${target} holds tenants' details, so only the rentroll and onboard commands open it.`);
+  if (PRIVATE.some(p => within(path.join(here, p), real))) throw new SettingsError(`${target} holds tenants' details, so only the rentroll, onboard and yardi commands open it.`);
   return target;
 }
+// "notes.Jane-Doe" ends in a name, so only endings everyone knows are shown
+const ENDINGS = '.csv .tsv .txt .md .xlsx .xls .xlsm .pdf .doc .docx .ppt .pptx .rtf .odt .ods .htm .html .json .xml .eml .msg .zip .rar .7z .jpg .jpeg .png .gif .heic .tif .tiff .bmp .webp .mp3 .mp4 .mov'.split(' ');
+const endingOf = file => { const e = path.extname(file).toLowerCase(); return ENDINGS.includes(e) ? e : ''; };
 // The date on this PC, not in London
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 
@@ -93,4 +96,4 @@ function newFolder(parent, name) {
   }
 }
 
-module.exports = { MAX_BYTES, OWNER_FOLDER, OWNER_FILE, checkInside, checkAllowed, today, readTable, readPages, isScanned, readJson, saveJson, newFolder };
+module.exports = { MAX_BYTES, OWNER_FOLDER, OWNER_FILE, checkInside, checkAllowed, endingOf, today, readTable, readPages, isScanned, readJson, saveJson, newFolder };

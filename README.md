@@ -1,6 +1,6 @@
 # Lease AI Agent
 
-Six AI agents for a property office. They run on your own computer, use the Claude Code login you already have, and get better each time you correct them. There is no API key to set up.
+Seven AI agents for a property office. They run on your own computer, use the Claude Code login you already have, and get better each time you correct them. There is no API key to set up.
 
 | Agent | What you get |
 | --- | --- |
@@ -10,6 +10,7 @@ Six AI agents for a property office. They run on your own computer, use the Clau
 | **Audit** | Your leasing agent tested on 27 hard renter questions, and its instructions improved |
 | **Tracker** | Repairs, renewals and follow-ups, with what's late at the top |
 | **Onboarding** | A new customer's pile of files sorted, key dates and amounts pulled out, gaps listed, and all of it saved as spreadsheets and a database once you approve |
+| **Yardi reports** | Reports you export from Yardi checked against their own totals and each other, then combined into one table and a database |
 
 ## Start
 
@@ -24,7 +25,7 @@ claude
 
 Claude Code asks whether you trust this folder. Say yes, or the privacy settings in it aren't used.
 
-Then type `/lease-ai-agent`, or just ask: "Clean the rent roll in my inbox folder." Put rent rolls in `inbox/rentrolls`, documents in `inbox/docs`, and a new customer's files in `inbox/onboarding/<their name>`. To look around first, ask it to use the sample files. Every name in them is made up.
+Then type `/lease-ai-agent`, or just ask: "Clean the rent roll in my inbox folder." Put rent rolls in `inbox/rentrolls`, documents in `inbox/docs`, a new customer's files in `inbox/onboarding/<their name>`, and reports exported from Yardi in `inbox/yardi/<name>`. To look around first, ask it to use the sample files. Every name in them is made up.
 
 Other AI coding tools that read `AGENTS.md` should work too, but only Claude Code has been tested.
 
@@ -45,6 +46,7 @@ This improves the agents' saved knowledge and instructions. It doesn't retrain t
 - Your files, results and everything the agents learn stay in this folder, and git ignores them.
 - **Rent rolls:** the cleaning runs on your computer. What Claude sees is a summary that leaves out tenants' names, emails and phone numbers, and the settings here block Claude from opening the files. That is a guard, not a guarantee: a very unusual file could still show something, so don't ask Claude to open one, and don't put a name in a column heading.
 - **New customers' files:** sorted on your computer, under the same rule: Claude sees categories, dates and amounts, not names. Bylaws, rules and declarations are copied to `inbox/docs` when you save, and Claude can read them there. The facts are found by matching words, so check each one on its page. Nothing goes into Yardi or any other system: you import the files.
+- **Yardi reports:** you export them, and this reads the files. It never signs in to Yardi or changes anything there. It reads rent rolls, aged receivables and lease expirations, under the same rule: Claude sees unit numbers, dates and amounts, not names. Yardi doesn't publish its report layouts, and this was built on made-up examples of the usual ones, so check your first export line by line. It isn't made or approved by Yardi.
 - **Documents and renter messages:** Claude reads the passages it needs, so their text goes to Anthropic under your plan's terms. Scanned pages and Word files can't be read yet, so the onboarding agent asks you what those are.
 - Nothing is ever sent to a renter or client for you.
 - **Check the results.** Bad files still need a person. Look at the rows to review before you load anything into another system.

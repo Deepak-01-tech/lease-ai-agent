@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const E = require('../rentroll/engine.js');
 const { readRoll } = require('../rentroll/index.js');
 const { SettingsError } = require('../settings.js');
-const { readTable, readPages, isScanned, checkInside, newFolder, today, MAX_BYTES, OWNER_FOLDER, OWNER_FILE } = require('../files.js');
+const { readTable, readPages, isScanned, checkInside, endingOf, newFolder, today, MAX_BYTES, OWNER_FOLDER, OWNER_FILE } = require('../files.js');
 const { climb, betterCases, right, load, save, locked } = require('../learn.js');
 const { CATEGORIES, NEEDED, viewOf, sortFile, flat } = require('./sort.js');
 const { factsFrom } = require('./facts.js');
@@ -18,13 +18,13 @@ const INBOX = path.join('inbox', 'onboarding'), OUTPUT = path.join('output', 'on
 const MAX_FILES = 500, MAX_DEPTH = 8, MAX_LISTED = 80, MAX_WORDS = 40, MAX_COPY_NAME = 60;
 const TABLES = ['.csv', '.tsv', '.xlsx'], TEXTS = ['.pdf', '.txt', '.md'], SEARCHABLE = ['bylaws', 'declaration'];
 const need = (ok, message) => { if (!ok) throw new SettingsError(message); };
-const isSafe = word => word === '' || /^\d{1,6}$/.test(word) || E.plainHeading(word) || SAFE_WORDS.has(word);
+const isSafe = (word, more) => word === '' || /^\d{1,6}$/.test(word) || E.plainHeading(word) || SAFE_WORDS.has(word) || !!(more && more.has(word));
 const SAFE_WORDS = new Set([...Object.values(CATEGORIES).flatMap(c => [c.label, ...c.words.map(([w]) => w)]).flatMap(w => flat(w).trim().split(' ')), ...'coi study board january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec q1 q2 q3 q4 fy final draft signed scan scanned copy approved updated new old package'.split(' ')]);
 // 416-555-0199 is a phone number even though each part of it is short. Dates are fine.
 const FULL_DATE = /(?<!\d)(19|20)\d\d[-_ .]?(0[1-9]|1[0-2])[-_ .]?(0[1-9]|[12]\d|3[01])(?!\d)/g;
-const isPlain = text => text.replace(FULL_DATE, '').replace(/\D/g, '').length < 7 && flat(text).trim().split(' ').every(isSafe);
+const isPlain = (text, more) => text.replace(FULL_DATE, '').replace(/\D/g, '').length < 7 && flat(text).trim().split(' ').every(w => isSafe(w, more));
 const showWords = words => (isPlain(words) ? `"${words}"` : 'words not shown');
-const showName = f => (isPlain(path.parse(f.name).name) ? f.name : `(name not shown)${path.extname(f.name).toLowerCase()}`);
+const showName = f => (isPlain(path.parse(f.name).name) && (endingOf(f.name) || !path.extname(f.name)) ? f.name : `(name not shown)${endingOf(f.name)}`);
 const hashOf = bytes => crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
 
 // ---------- reading the folder ----------
@@ -40,7 +40,7 @@ async function readOne({ file, link }, i) {
     if (fs.statSync(file).size > MAX_BYTES) return { ...base, note: 'over 50 MB, so it was sorted by its name only' };
     const hash = hashOf(fs.readFileSync(file));
     if (TABLES.includes(ext)) { const t = await readTable(file); return { ...base, hash, rows: t.sheets ? t.sheets.flatMap(s => s.rows) : E.parseCSV(t.input).rows }; }
-    if (!TEXTS.includes(ext)) return { ...base, hash, note: ext === '.zip' ? 'a zip file. Unzip it first' : `sorted by its name only, as ${ext || 'this kind of'} files can't be read` };
+    if (!TEXTS.includes(ext)) return { ...base, hash, note: ext === '.zip' ? 'a zip file. Unzip it first' : `sorted by its name only, as ${endingOf(file) || 'this kind of'} files can't be read` };
     const pages = await readPages(file), scanned = pages.filter(isScanned).length;
     return { ...base, hash, pages, note: scanned ? `${scanned === pages.length ? 'every page' : `${scanned} of ${pages.length} pages`} looks scanned, so the text can't be read` : '' };
   } catch (e) { return { ...base, note: 'could not be opened' }; }
@@ -196,4 +196,4 @@ async function onboardNow(options, [customer]) {
 // A system error holds the file's full path, and the path can hold a name
 const onboard = (options, words) => onboardNow(options, words).catch(e => { throw e instanceof SettingsError || !e.code ? e : new SettingsError(`A file or folder couldn't be read or written (${e.code}).`); });
 function progress() { const m = load('onboard'); return { code: 0, text: `Sorting: ${m.rules.length} learned. To teach it more, correct a file with: onboard <customer> --as "3=minutes:council notes" --remember\n` }; }
-module.exports = { onboard, learnOnboard: progress };
+module.exports = { listFiles, isPlain, onboard, learnOnboard: progress };

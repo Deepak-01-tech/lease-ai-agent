@@ -154,3 +154,8 @@ test('onboard: saving needs the code from the preview, and refuses when the file
   assert.match(r.err, /changed/);
   assert.ok(!fs.existsSync(path.join(dir, 'inbox/docs')));
 });
+test('onboard: a name in a file ending stays off the screen', async t => {
+  const r = await cli(customer(t, { 'notes.Zed-Quill': 'x', 'a.txt': 'BYLAWS' }), ['onboard', 'elm-court']);
+  assert.equal(r.code, 0, r.err);
+  assert.doesNotMatch(r.out + r.err, /zed|quill/i);
+});

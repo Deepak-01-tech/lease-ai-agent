@@ -8,6 +8,7 @@
       "Bash(node bin/lease-ai-agent.js topics:*)",
       "Bash(node bin/lease-ai-agent.js tracker:*)",
       "Bash(node bin/lease-ai-agent.js onboard:*)",
+      "Bash(node bin/lease-ai-agent.js yardi:*)",
       "Bash(node bin/lease-ai-agent.js learn:*)"
     ],
     "ask": [
@@ -21,7 +22,9 @@
       "Read(./inbox/rentrolls/**)",
       "Read(./output/rentrolls/**)",
       "Read(./inbox/onboarding/**)",
-      "Read(./output/onboarding/**)"
+      "Read(./output/onboarding/**)",
+      "Read(./inbox/yardi/**)",
+      "Read(./output/yardi/**)"
     ]
   }
 }

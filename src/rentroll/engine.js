@@ -703,6 +703,6 @@
     return { insights, skipped, badQuote: parsed.badQuote || null, table, profiles, dateOrders, map, detail, suggested: sug.map, rows: out, counts, issues, questions, province, asOf, steps, csv: toCsv(out.filter(o => o._sev !== 'error')), heldCsv: toCsv(out.filter(o => o._sev === 'error')), template, score, fields: FIELDS, ms: Date.now() - t0 };
   }
 
-  const api = { FIELDS, PROVINCES, knownHeaders, plainHeading, isNamed, parseCSV, parseDate, parseMoney, parseBeds, parsePhone, parseStatus, normName, normUnit, detectTable, profileColumn, suggestMapping, run, headerSim, normHeader, csvCell };
+  const api = { FIELDS, PROVINCES, knownHeaders, plainHeading, isNamed, parseCSV, parseDate, detectDateOrder, parseMoney, parseBeds, parsePhone, parseStatus, normName, normUnit, detectTable, profileColumn, suggestMapping, run, headerSim, normHeader, csvCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Onboard = api;
 })(typeof self !== 'undefined' ? self : this);

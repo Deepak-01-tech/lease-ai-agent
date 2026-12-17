@@ -1,7 +1,7 @@
 {
   "name": "lease-ai-agent",
   "version": "0.2.0",
-  "description": "Six self-improving AI agents for property offices: rent rolls, documents, renter replies, leasing agent tests, a tracker and customer onboarding.",
+  "description": "Seven self-improving AI agents for property offices: rent rolls, documents, renter replies, leasing agent tests, a tracker, customer onboarding and Yardi reports.",
   "license": "MIT",
   "author": "Abhishek Rajpura",
   "repository": {
