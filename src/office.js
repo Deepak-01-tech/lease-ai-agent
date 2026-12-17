@@ -6,6 +6,7 @@ const { replyCheck, topics, learnReply } = require('./replies.js');
 const { tracker, learnTracker } = require('./tracker.js');
 const { onboard, learnOnboard } = require('./onboard/index.js');
 const { yardi, learnYardi } = require('./yardi/index.js');
+const { scan } = require('./scan.js');
 const { load, undo, locked } = require('./learn.js');
 const { SettingsError } = require('./settings.js');
 
@@ -25,10 +26,10 @@ async function learn(options, [name, ...rest]) {
   return { code: 0, text: back ? `Undid the last change to ${name}. ${back.rules.length} learned and ${back.cases.length} corrections now.\n` : `There is no change to undo for ${name}.\n` };
 }
 
-const OFFICE = { rentroll, docs, quotes, 'reply-check': replyCheck, topics, tracker, onboard, yardi, learn };
+const OFFICE = { rentroll, docs, quotes, 'reply-check': replyCheck, topics, tracker, onboard, yardi, scan, learn };
 const OFFICE_ALLOWED = {
   rentroll: ['sample', 'province', 'map', 'fix', 'date-order', 'as-of', 'sheet', 'last-line', 'remember'], docs: ['in', 'sample'], quotes: ['in', 'sample'],
-  'reply-check': ['about'], topics: [], tracker: ['kind', 'due', 'unit', 'today'], onboard: ['sample', 'as', 'save', 'check', 'remember'], yardi: ['sample', 'as', 'map', 'date-order', 'remember'], learn: ['in', 'undo'],
+  'reply-check': ['about'], topics: [], tracker: ['kind', 'due', 'unit', 'today'], onboard: ['sample', 'as', 'save', 'check', 'remember'], yardi: ['sample', 'as', 'map', 'date-order', 'remember'], scan: [], learn: ['in', 'undo'],
 };
 const OFFICE_OPTIONS = {
   sample: { type: 'boolean' }, province: { type: 'string' }, map: { type: 'string', multiple: true }, fix: { type: 'string', multiple: true }, 'date-order': { type: 'string' }, 'as-of': { type: 'string' }, sheet: { type: 'string' }, 'last-line': { type: 'string' }, remember: { type: 'boolean' },
@@ -39,7 +40,8 @@ const OFFICE_HELP = `Office agents (in a copy of the GitHub repository, Claude C
   lease-ai-agent docs "question"      Find the passages that answer it in inbox/docs. Try --sample.
   lease-ai-agent quotes <file>        Check that quotes are really on the pages they name.
   lease-ai-agent reply-check <file>   Check a drafted reply for risky wording. "topics" lists the topics.
-  lease-ai-agent tracker              Open work, late first. Also: tracker add "what", tracker done <number>
+  lease-ai-agent tracker              Open work, late first. Also: tracker add "what", tracker done <number>, tracker remove <number>
+  lease-ai-agent scan [name]          Read the scanned pages in inbox/docs, or in a customer's files
   lease-ai-agent onboard <customer>   Sort a new customer's files and find what's missing. Try --sample.
   lease-ai-agent yardi <folder>       Check and combine reports exported from Yardi. Try --sample.
   lease-ai-agent learn                What each agent has learned. Also: learn <agent> <lesson file>, --undo

@@ -45,3 +45,16 @@ test('tracker: a damaged list is refused and left alone', async t => {
     assert.equal(r.code, 2); assert.match(r.err, /damaged/); assert.equal(read(dir, 'data/tracker.json'), text);
   }
 });
+test('tracker: a removed item is gone, teaches nothing, and its number isn’t used again', async t => {
+  const dir = folder(t), run = (...a) => cli(dir, ['tracker', ...a]);
+  for (let i = 0; i < 5; i++) await run('add', `practice ${i}`, '--kind', 'repair', '--today', '2027-01-01');
+  for (const id of ['1', '2', '3', '4']) await run('done', id, '--today', '2027-01-30');
+  assert.equal((await run('remove', '1', '99')).code, 2);
+  assert.match((await run()).out, /1 open, 4 finished/);
+  assert.match((await run('remove', '1', '#2', '3', '5', '1')).out, /Removed #1, #2, #3, #5/);
+  assert.match((await run()).out, /Nothing open\. 1 finished/);
+  assert.equal((await run('done', '5')).code, 2);
+  assert.match((await cli(dir, ['learn', 'tracker'])).out, /Nothing to learn yet/);
+  assert.match((await run('add', 'new')).out, /#6/);
+  assert.equal((await run('remove')).code, 2);
+});

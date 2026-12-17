@@ -5,11 +5,13 @@ const { SettingsError, jsonProblem } = require('./settings.js');
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const OWNER_FOLDER = 0o700, OWNER_FILE = 0o600; // these hold tenants' details, so other accounts on the computer can't read them
+const FEW_LETTERS = 400, MOSTLY = 0.5, PICTURES = ['paintImageXObject', 'paintInlineImageXObject', 'paintImageMaskXObject', 'paintImageXObjectRepeat', 'paintImageMaskXObjectRepeat'];
 const MIN_PAGE_TEXT = 20; // fewer letters than this and the page is almost certainly a scanned image
 
 // Claude can run the document, reply and learning commands without asking, so they only open files in this folder,
 // and never the rent rolls, Yardi reports or a new customer's files.
-const PRIVATE = ['rentrolls', 'onboarding', 'yardi'].flatMap(f => [path.join('inbox', f), path.join('output', f)]);
+const SCANS = path.join('data', 'scans'); // text read from scanned pages, which can be a tenant's lease
+const PRIVATE = [...['rentrolls', 'onboarding', 'yardi'].flatMap(f => [path.join('inbox', f), path.join('output', f)]), SCANS];
 const within = (parent, child) => { const r = path.relative(parent.toLowerCase(), child.toLowerCase()); return r.split(path.sep)[0] !== '..' && !path.isAbsolute(r); };
 function checkInside(target) {
   let real;
@@ -57,17 +59,33 @@ async function readTable(file) {
   } catch (e) { throw new SettingsError(`Can't read ${file} as an Excel file: ${e.message}`); }
 }
 
+const letters = text => (String(text).match(/[\p{L}\p{N}]/gu) || []).length;
+const isScanned = text => letters(text) < MIN_PAGE_TEXT;
+// A scan can carry a little real text, like a copy shop's stamp. So a page with few words is also a scan when pictures cover most of it.
+async function isMostlyPicture(pdf, n, OPS) {
+  const page = await pdf.getPage(n), [x0, y0, x1, y1] = page.view, { fnArray, argsArray } = await page.getOperatorList();
+  const saved = [];
+  let m = [1, 0, 0, 1, 0, 0], covered = 0;
+  fnArray.forEach((fn, i) => {
+    if (fn === OPS.save) saved.push(m);
+    else if (fn === OPS.restore) m = saved.pop() || [1, 0, 0, 1, 0, 0];
+    else if (fn === OPS.transform) { const [a, b, c, d, e, f] = argsArray[i]; m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]]; }
+    else if (PICTURES.some(k => OPS[k] === fn)) covered += Math.abs(m[0] * m[3] - m[1] * m[2]);
+  });
+  return covered / Math.abs((x1 - x0) * (y1 - y0)) > MOSTLY;
+}
+// {pages: [text], scanned: [page numbers whose text is missing or is only a stamp on a picture]}
 async function readPages(file) {
-  const bytes = readBytes(file);
-  if (path.extname(file).toLowerCase() !== '.pdf') return decode(bytes, file).split('\f');
+  const bytes = readBytes(file), short = pages => pages.flatMap((t, i) => (isScanned(t) ? [i + 1] : []));
+  if (path.extname(file).toLowerCase() !== '.pdf') { const pages = decode(bytes, file).split('\f'); return { pages, scanned: short(pages) }; }
   if (typeof Iterator === 'undefined') throw new SettingsError(`Reading PDFs needs Node.js 22 or newer, and this is ${process.version}. Update Node.js, or save ${file} as a .txt file.`);
   try {
-    const { getDocumentProxy, extractText } = await import('unpdf');
-    const { text } = await extractText(await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 }), { mergePages: false });
-    return text;
+    const { getDocumentProxy, extractText, getResolvedPDFJS } = await import('unpdf'), { OPS } = await getResolvedPDFJS();
+    const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 }), { text } = await extractText(pdf, { mergePages: false }), scanned = [];
+    for (const [i, t] of text.entries()) if (isScanned(t) || (letters(t) < FEW_LETTERS && await isMostlyPicture(pdf, i + 1, OPS))) scanned.push(i + 1);
+    return { pages: text, scanned };
   } catch (e) { throw new SettingsError(`Can't read ${file} as a PDF: ${e.message}`); }
 }
-const isScanned = text => (String(text).match(/[\p{L}\p{N}]/gu) || []).length < MIN_PAGE_TEXT;
 
 function readJson(file, fallback) {
   let text;
@@ -96,4 +114,4 @@ function newFolder(parent, name) {
   }
 }
 
-module.exports = { MAX_BYTES, OWNER_FOLDER, OWNER_FILE, checkInside, checkAllowed, endingOf, today, readTable, readPages, isScanned, readJson, saveJson, newFolder };
+module.exports = { SCANS, readBytes, MAX_BYTES, OWNER_FOLDER, OWNER_FILE, checkInside, checkAllowed, endingOf, today, readTable, readPages, isScanned, readJson, saveJson, newFolder };

@@ -21,6 +21,8 @@ The tests need no account and make no outside calls.
 | Onboarding | `modes/onboard.md` | `src/onboard/` |
 | Yardi reports | `modes/yardi.md` | `src/yardi/` |
 
+`src/scan.js` reads scanned pages for the document and onboarding agents. Its packages are development dependencies, so `npm install` in this folder gets them and people who only install the tester from npm don't.
+
 They share one improvement loop, in `src/learn.js`. An agent gives it things to try and a way to measure them. A change is kept only if more cases pass and none that passed before breaks.
 
 Anything a command prints is read by an AI model. Don't print text from a rent roll cell without passing it through `hidden` in `src/rentroll/index.js`, and add a test. The same goes for file names and text in `src/onboard/` and `src/yardi/`.

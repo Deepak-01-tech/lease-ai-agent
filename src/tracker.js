@@ -32,7 +32,7 @@ function learnKind(items, kind, current = null) {
   if (past.length < MIN_CLOSED) return null;
   return { kind, jobs: past.length, ...climb({ start: current, candidates: () => WINDOWS.map(w => (w === Infinity ? 'all' : w)), apply: (_, rule) => rule, measure: rule => replay(rule, past), better: (a, b) => a < b }) };
 }
-function learnTracker(items = read()) {
+function learnTracker(items = read().filter(i => !i.removed)) {
   const memory = load('tracker'), rules = rulesOf(memory);
   const learned = [...new Set(items.map(i => i.kind))].map(k => learnKind(items, k, rules.get(k))).filter(Boolean);
   const next = [...new Map([...rules, ...learned.map(l => [l.kind, l.state])])].filter(([, rule]) => rule), changed = learned.filter(l => l.kept.length);
@@ -49,14 +49,14 @@ const ACTIONS = {
     const open = items.filter(i => !i.closed).sort((a, b) => a.due.localeCompare(b.due));
     return { text: open.length ? `${open.length} open, ${items.length - open.length} finished.\n${open.map(i => line(i, today)).join('\n')}\n` : `Nothing open. ${items.length} finished.\n` };
   },
-  add(items, options, words, today) {
+  add(items, options, words, today, all) {
     const what = words.join(' ').trim();
     need(what, 'Add what has to be done, like: lease-ai-agent tracker add "Fix the tap" --kind repair --unit 204');
     const kind = (options.kind || 'task').trim().toLowerCase();
     need(/^[\p{L}\p{N}][\p{L}\p{N} -]{0,30}$/u.test(kind), '--kind has to be a short name, like repair or renewal.');
     need(!options.due || isDate(options.due), '--due has to be a real date like 2027-02-01.');
     const rule = rulesOf(load('tracker')).get(kind), days = predict(rule, closedOf(items, kind));
-    const item = { id: Math.max(0, ...items.map(i => i.id)) + 1, what, kind, unit: options.unit || null, opened: today, due: options.due || addDays(today, days), closed: null };
+    const item = { id: Math.max(0, ...all.map(i => i.id)) + 1, what, kind, unit: options.unit || null, opened: today, due: options.due || addDays(today, days), closed: null };
     return { items: [...items, item], text: `Added #${item.id}, due ${item.due}${options.due ? '' : ` (${days} days: ${rule ? `what a ${kind} usually takes here` : 'the starting guess'})`}.\n` };
   },
   done(items, options, [id], today) {
@@ -67,14 +67,20 @@ const ACTIONS = {
     const next = items.map(i => (i === item ? { ...i, closed: today } : i));
     return { items: next, learn: true, text: `Finished #${item.id} after ${between(item.opened, today)} days.\n` };
   },
+  // for a mistake or a practice item. It never counts as a finished job, so nothing is learned from it
+  remove(items, options, ids, today) {
+    const found = ids.map(id => items.find(i => String(i.id) === String(id).replace(/^#/, ''))), wanted = [...new Set(found)];
+    need(ids.length && found.every(Boolean), `There is no item ${ids.find((_, n) => !found[n]) || 'without a number'}. Nothing was removed.`);
+    return { items: items.map(i => (wanted.includes(i) ? { ...i, removed: today } : i)), text: `Removed ${wanted.map(i => `#${i.id}`).join(', ')}.\n` };
+  },
 };
 async function tracker(options, [action = 'list', ...rest]) {
   need(Object.hasOwn(ACTIONS, action), `The tracker can: ${Object.keys(ACTIONS).join(', ')}.`);
   const today = options.today || localToday();
   need(isDate(today), '--today has to be a real date like 2027-02-01.');
   const run = () => {
-    const r = ACTIONS[action](read(), options, rest, today);
-    if (r.items) saveJson(FILE, { items: r.items });
+    const all = read(), gone = all.filter(i => i.removed), r = ACTIONS[action](all.filter(i => !i.removed), options, rest, today, all);
+    if (r.items) saveJson(FILE, { items: [...gone, ...r.items].sort((a, b) => a.id - b.id) }); // a removed item stays in the file, so its number isn't used again
     return { code: 0, text: r.text + (r.learn ? learnTracker(r.items).text : '') };
   };
   return action === 'list' ? run() : locked('tracker', run);

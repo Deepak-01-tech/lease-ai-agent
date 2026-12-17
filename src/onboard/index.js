@@ -7,7 +7,8 @@ const crypto = require('node:crypto');
 const E = require('../rentroll/engine.js');
 const { readRoll } = require('../rentroll/index.js');
 const { SettingsError } = require('../settings.js');
-const { readTable, readPages, isScanned, checkInside, endingOf, newFolder, today, MAX_BYTES, OWNER_FOLDER, OWNER_FILE } = require('../files.js');
+const { readTable, checkInside, endingOf, newFolder, today, MAX_BYTES, OWNER_FOLDER, OWNER_FILE } = require('../files.js');
+const { readDocument } = require('../scan.js');
 const { climb, betterCases, right, load, save, locked } = require('../learn.js');
 const { CATEGORIES, NEEDED, viewOf, sortFile, flat } = require('./sort.js');
 const { factsFrom } = require('./facts.js');
@@ -15,7 +16,7 @@ const { saveDatabase, saveSheets } = require('./database.js');
 const SAMPLE = require('./sample.js');
 
 const INBOX = path.join('inbox', 'onboarding'), OUTPUT = path.join('output', 'onboarding'), DOCS = path.join('inbox', 'docs');
-const MAX_FILES = 500, MAX_DEPTH = 8, MAX_LISTED = 80, MAX_WORDS = 40, MAX_COPY_NAME = 60;
+const MAX_FILES = 500, MAX_DEPTH = 8, MAX_LISTED = 80, MAX_WORDS = 40, MAX_PAGES = 15, MAX_COPY_NAME = 60;
 const TABLES = ['.csv', '.tsv', '.xlsx'], TEXTS = ['.pdf', '.txt', '.md'], SEARCHABLE = ['bylaws', 'declaration'];
 const need = (ok, message) => { if (!ok) throw new SettingsError(message); };
 const isSafe = (word, more) => word === '' || /^\d{1,6}$/.test(word) || E.plainHeading(word) || SAFE_WORDS.has(word) || !!(more && more.has(word));
@@ -41,8 +42,9 @@ async function readOne({ file, link }, i) {
     const hash = hashOf(fs.readFileSync(file));
     if (TABLES.includes(ext)) { const t = await readTable(file); return { ...base, hash, rows: t.sheets ? t.sheets.flatMap(s => s.rows) : E.parseCSV(t.input).rows }; }
     if (!TEXTS.includes(ext)) return { ...base, hash, note: ext === '.zip' ? 'a zip file. Unzip it first' : `sorted by its name only, as ${endingOf(file) || 'this kind of'} files can't be read` };
-    const pages = await readPages(file), scanned = pages.filter(isScanned).length;
-    return { ...base, hash, pages, note: scanned ? `${scanned === pages.length ? 'every page' : `${scanned} of ${pages.length} pages`} looks scanned, so the text can't be read` : '' };
+    const { pages, scans, unsure, unread } = await readDocument(file), many = list => (list.length === pages.length ? 'every page' : `page ${list.slice(0, MAX_PAGES).join(', ')}${list.length > MAX_PAGES ? ` and ${list.length - MAX_PAGES} more` : ''}`);
+    const notes = [...(unread.length ? [`${many(unread)} looks scanned and hasn't been read. Run the scan command on this customer first`] : []), ...(unsure.length ? [`${many(unsure)} was hard to read from the scan`] : [])];
+    return { ...base, hash, pages, scans, unsure, note: notes.join('; ') };
   } catch (e) { return { ...base, note: 'could not be opened' }; }
 }
 async function readFolder(customer) {
@@ -173,7 +175,7 @@ function saveNumbers(files, name) {
 }
 
 // The numbers follow the files' order, so a file added after the preview would move a correction onto the wrong one.
-const codeOf = files => hashOf(JSON.stringify(files.map(f => [f.file, f.hash || null]))).slice(0, 8);
+const codeOf = files => hashOf(JSON.stringify(files.map(f => [f.file, f.hash || null, (f.scans || []).length]))).slice(0, 8);
 
 async function onboardNow(options, [customer]) {
   need(customer || options.sample, `Add the customer's folder, like: lease-ai-agent onboard elm-court, for the files in ${path.join(INBOX, 'elm-court')}. Or try --sample.`);
@@ -186,7 +188,7 @@ async function onboardNow(options, [customer]) {
     need(options.check === code, 'Nothing was saved. The files in this folder have changed since that preview, so the numbers may have moved. Run it again without --save, and check the list.');
   }
   const files = review(read, changes, memory.rules), kept = files.filter(f => f.category && f.category !== 'skip' && !f.copyOf);
-  const facts = kept.filter(f => f.pages).flatMap(f => factsFrom(f.category, f.pages).map(x => ({ n: f.n, category: f.category, ...x })));
+  const facts = kept.filter(f => f.pages).flatMap(f => factsFrom(f.category, f.pages).map(x => ({ n: f.n, category: f.category, ...x, check: [x.check, (f.unsure || []).includes(x.page) ? 'read from a HARD TO READ scan' : (f.scans || []).includes(x.page) ? 'read from a scan' : ''].filter(Boolean).join(', ') })));
   const result = { files, facts, rolls: await rollsOf(files, options.sample), missing: NEEDED.filter(k => !kept.some(f => f.category === k)) };
   const lesson = options.remember ? await locked('onboard', () => learnSorting(load('onboard'), read, changes)) : '';
   const name = options.sample ? 'sample' : path.basename(path.resolve(customer));
@@ -196,4 +198,4 @@ async function onboardNow(options, [customer]) {
 // A system error holds the file's full path, and the path can hold a name
 const onboard = (options, words) => onboardNow(options, words).catch(e => { throw e instanceof SettingsError || !e.code ? e : new SettingsError(`A file or folder couldn't be read or written (${e.code}).`); });
 function progress() { const m = load('onboard'); return { code: 0, text: `Sorting: ${m.rules.length} learned. To teach it more, correct a file with: onboard <customer> --as "3=minutes:council notes" --remember\n` }; }
-module.exports = { listFiles, isPlain, onboard, learnOnboard: progress };
+module.exports = { listFiles, isPlain, showName, onboard, learnOnboard: progress };

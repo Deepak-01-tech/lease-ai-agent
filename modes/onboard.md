@@ -3,7 +3,7 @@
 Takes the pile of files a new customer hands over, sorts them, pulls out the key dates and amounts, says what's missing, and saves it all once a person approves.
 
 1. Ask for the customer's name. Their files go in `inbox/onboarding/<customer>`, in any subfolders. `ls` is fine; opening the files is not.
-2. Run `node bin/lease-ai-agent.js onboard <customer>`. Nothing is saved yet. To show how it works, use `--sample`.
+2. Run `node bin/lease-ai-agent.js onboard <customer>`. Nothing is saved yet. To show how it works, use `--sample`. If it says pages haven't been read, offer to run `node bin/lease-ai-agent.js scan <customer>` until it says Finished, then run this again: more files will be sorted, and the check code changes.
 3. Tell the person, in this order: what expired, what's missing, the files it isn't sure about, then the counts.
 4. Ask what each unsure file is, all in one message. Some names are hidden from you: the person can open the numbered list it names at the end. Also ask them to look over the sorted list, above all anything under "Bylaws and rules" or "Declaration": saving copies those to `inbox/docs`, where you can read them.
 5. If there's a rent roll, do `modes/rentroll.md` on that same file first, up to `--remember`. Its units aren't saved until its columns are confirmed.
