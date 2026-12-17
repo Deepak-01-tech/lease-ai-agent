@@ -1,6 +1,9 @@
 {
   "permissions": {
-    "allow": [],
+    "allow": [
+      "Bash(node bin/lease-ai-agent.js rentroll:*)",
+      "Bash(node bin/lease-ai-agent.js learn:*)"
+    ],
     "ask": [
       "Edit(./src/**)",
       "Edit(./bin/**)",

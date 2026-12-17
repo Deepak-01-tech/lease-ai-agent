@@ -1,7 +1,7 @@
 ---
 name: lease-ai-agent
-description: Property office agents that run on this PC and improve from corrections. Use for testing or improving a leasing agent.
-argument-hint: "[audit] [details]"
+description: Property office agents that run on this PC and improve from corrections. Use for cleaning a rent roll, testing or improving a leasing agent.
+argument-hint: "[rentroll | audit | learn] [details]"
 ---
 
 # Lease AI Agent
@@ -10,7 +10,9 @@ Pick the agent from what the person typed, then read its file and follow it. The
 
 | They want | Agent | Read |
 | --- | --- | --- |
+| A rent roll or tenant list cleaned or checked | `rentroll` | `modes/rentroll.md` |
 | A leasing agent tested or improved | `audit` | `modes/audit.md` |
+| To see or undo what was learned | `learn` | `modes/learn.md` |
 
 With no request, show this menu in plain words and ask which one they need. If `node_modules` is missing, ask before running `npm install`.
 
