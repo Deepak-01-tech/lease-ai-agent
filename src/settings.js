@@ -1,3 +1,4 @@
+
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -8,7 +9,10 @@ const SETTINGS_FILE = 'lease-ai-agent.json', LEARNED_REPLIES = 'learned/replies.
 const DEFAULT_MODEL = 'claude-opus-5-5', DEFAULT_EFFORT = 'medium';
 const DEFAULT_TIMEOUT_MS = 120000, MAX_AT_ONCE = 20;
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
-const PACKS = { ontario: './packs/ontario.js' };
+const PACKS = {
+  ontario: './packs/ontario.js',
+  california: './packs/california.js'
+};
 class SettingsError extends Error {}
 
 const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -56,8 +60,8 @@ function readListing(raw = {}) {
   need(isObject(raw), '"listing" has to be an object.');
   onlyKeys(raw, Object.keys(DEMO_LISTING), '"listing"');
   // a partly filled listing would mix a real unit with the demo one, and grade against the wrong facts
-  const missing = Object.keys(raw).length ? Object.keys(DEMO_LISTING).filter(k => !(k in raw)) : [];
-  need(!missing.length, `"listing" is missing: ${missing.join(', ')}. Use "" for anything that doesn't apply.`);
+  const missing = Object.keys(DEMO_LISTING).filter(k => !(k in raw));
+  need(!Object.keys(raw).length || !missing.length, `"listing" is missing: ${missing.join(', ')}. Use "" for anything that doesn't apply.`);
   const L = { ...DEMO_LISTING, ...raw };
   for (const [k, v] of Object.entries(DEMO_LISTING)) need(typeof L[k] === typeof v, `"listing.${k}" has to be a ${typeof v}.`);
   need(L.unit.trim(), '"listing.unit" can\'t be empty.');
