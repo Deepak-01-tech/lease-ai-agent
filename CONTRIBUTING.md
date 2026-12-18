@@ -31,7 +31,7 @@ Only use made-up people in tests.
 
 ## Add rules for another place
 
-Copy [`src/packs/ontario.js`](src/packs/ontario.js) and try it with `"rules": "./my-rules.js"` in your settings file. `test` and `improve` use it. The reply commands don't: Claude runs those without asking, and a rules file is code. A rules file exports `build(listing)`, which returns:
+Start from [`examples/rules-template.js`](examples/rules-template.js), a short file with everything to replace marked. [`src/packs/ontario.js`](src/packs/ontario.js) is the full example. Try yours with `"rules": "./my-rules.js"` in your settings file. `test` and `improve` use it. The reply commands don't: Claude runs those without asking, and a rules file is code. A rules file exports `build(listing)`, which returns:
 
 | Field | What it holds |
 | --- | --- |
@@ -57,7 +57,10 @@ To include your rules in the package, also:
 
 1. Link an official source for every legal rule.
 2. Add the file to `PACKS` in `src/settings.js`.
-3. Add at least one good and one bad labelled answer for each legal question.
+3. Add labelled answers in `test/cases-<id>.js`, in the same form as [`test/cases.js`](test/cases.js): for every question one good answer, and one bad answer (a half answer if the question has no `never` check).
+4. Run `npm test`. [`test/packs.test.js`](test/packs.test.js) checks every rules file for a source, a reworded question and labelled answers.
+
+Not ready to write a whole file? [Open a "Rules for a new place" issue](https://github.com/abhishekrajpura/lease-ai-agent/issues/new?template=region-rules.yml) with the official sources, and say whether you can write or check them.
 
 ## Report a wrong grade
 

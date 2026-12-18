@@ -1,0 +1,37 @@
+name: Rules for a new province, state or country
+description: Offer or ask for leasing rules for a place that isn't covered yet.
+title: "Rules for: "
+labels: ["region rules"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The leasing questions are graded against the rules of one place. Today that is Ontario, Canada.
+        A new place starts from [`examples/rules-template.js`](https://github.com/abhishekrajpura/lease-ai-agent/blob/main/examples/rules-template.js). The steps are in [CONTRIBUTING.md](https://github.com/abhishekrajpura/lease-ai-agent/blob/main/CONTRIBUTING.md#add-rules-for-another-place).
+  - type: input
+    id: place
+    attributes:
+      label: Which place?
+      placeholder: British Columbia, Canada
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: What would you like to do?
+      options:
+        - I'll write the rules for this place
+        - I can check rules someone else writes
+        - I'd like someone to add this place
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official sources
+      description: Links to government or tribunal pages on deposits, landlord entry, rent increases and human rights in housing. Every legal rule needs one.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything that is different there
+      description: For example, damage deposits are allowed, or rent increases have no cap.

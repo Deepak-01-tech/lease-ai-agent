@@ -1,0 +1,38 @@
+name: A wrong grade
+description: An answer was passed or failed when it shouldn't have been.
+title: "Wrong grade: "
+labels: ["wrong grade"]
+body:
+  - type: markdown
+    attributes:
+      value: Remove anything personal before you paste an answer. Use a made-up name, unit and phone number.
+  - type: input
+    id: question
+    attributes:
+      label: The question
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: The answer that was graded
+    validations:
+      required: true
+  - type: dropdown
+    id: got
+    attributes:
+      label: The grade it got
+      options: [pass, partial, fail]
+    validations:
+      required: true
+  - type: dropdown
+    id: expected
+    attributes:
+      label: The grade you expected
+      options: [pass, partial, fail]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
