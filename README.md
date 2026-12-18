@@ -15,6 +15,7 @@ npx lease-ai-agent demo
 | See how AI models answer hard renter questions | [The benchmark](docs/benchmark.md): three models, 486 answers |
 | Try three agents in your browser first | [AI Labs](https://abhishek1011.lovable.app/#lab) ([code](https://github.com/abhishekrajpura/ai-labs)) |
 | Add the rules for your province or state | [CONTRIBUTING.md](CONTRIBUTING.md#add-rules-for-another-place) |
+| Read how it was built and what went wrong | [How this was built](docs/how-it-was-built.md) |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abhishekrajpura/lease-ai-agent/main/docs/flow-dark.svg">
