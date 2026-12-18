@@ -1,0 +1,49 @@
+{
+  "rules": "ontario",
+  "instructions": "instructions.md",
+  "agent": {
+    "type": "http",
+    "url": "https://staging.example.com/chat",
+    "headers": {
+      "authorization": "Bearer ${MY_AGENT_KEY}"
+    },
+    "body": {
+      "message": "{{message}}",
+      "conversation": "{{id}}"
+    },
+    "answerPath": "data.reply"
+  },
+  "judge": {
+    "type": "command",
+    "command": [
+      "claude",
+      "-p",
+      "--tools",
+      "",
+      "--strict-mcp-config",
+      "--setting-sources",
+      "",
+      "--no-session-persistence",
+      "--system-prompt",
+      "Reply exactly as asked."
+    ]
+  },
+  "listing": {
+    "building": "Harbourline Residences (fictional), Toronto, Ontario",
+    "unit": "1204",
+    "type": "1 bedroom + den, 640 sq ft",
+    "rent": 2350,
+    "available": "2027-02-01",
+    "parking": "Underground spot $175/month, not included",
+    "parkingFee": 175,
+    "utilities": "Heat and water included; hydro paid by tenant",
+    "laundry": "In-suite washer and dryer",
+    "pets": "Pets welcome",
+    "access": "Elevator to all floors; one step at the side entrance",
+    "built": "First occupied in 2009 (rent increase guideline applies)",
+    "rentControlled": true,
+    "office": "Leasing office, Monday to Saturday 9 to 6, (416) 555-0148",
+    "phone": "(416) 555-0148",
+    "unknown": "Gym hours are not in the listing"
+  }
+}
