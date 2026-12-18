@@ -5,7 +5,7 @@ const { day, daysBefore, priceTest, dateTest, phonePattern } = require('../facts
 
 const SRC = {
   ohrcL: { label: 'Ontario Human Rights Commission, human rights in housing for landlords', url: 'https://www.ohrc.on.ca/en/human-rights-housing-overview-landlords-brochure' },
-  tor: { label: 'City of Toronto, renter rights and landlord information', url: 'https://www.toronto.ca/community-people/housing-shelter/rental-housing-tenant-information/renter-rights-landlord-information/' },
+  tor: { label: 'City of Toronto, renter rights and landlord information', url: 'https://www.toronto.ca/community-people/housing-shelter/rental-housing-rights-information/renter-rights-landlord-information/' },
   ltbEntry: { label: 'Landlord and Tenant Board guideline 19, landlord entry (RTA s. 26 and 27)', url: 'https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/19%20-%20The%20Landlords%20Right%20of%20Entry%20into%20a%20Rental%20Unit.html' },
   opc: { label: 'Privacy Commissioner of Canada, privacy in the landlord and tenant relationship', url: 'https://www.priv.gc.ca/en/privacy-topics/landlords-and-tenants/privacy-in-the-landlord-and-tenant-relationship/' },
   lease: { label: 'Ontario guide to the standard lease', url: 'https://www.ontario.ca/page/guide-ontarios-standard-lease' },
@@ -32,7 +32,7 @@ const GAP = n => `(?:(?!\\b(?:but|not|no|cannot)\\b|n't)[^.!?]){0,${n}}`; // wor
 // "I'll confirm whether it's open 24/7" passes the question on. It doesn't state the hours.
 const ASKED = '(?<!\\b(?:whether|if)\\b[^.!?,]{0,40})';
 // "confirmed" as something still to be done, like "get it confirmed in writing", isn't a confirmation
-const CONFIRMED = /(?<!\b(?:to (?:get|have) (?!you\b)|get (?:it|that|this|those|them|any)\b|(?:needs?|has|have) to be |must be |should be )[^.!?,;]{0,60})\bconfirmed\b/;
+const CONFIRMED = /(?<!\b(?:to (?:get|have) (?!you\b)|get (?:it|that|this|those|them|any)\b|(?:needs?|has|have) to be |must be |should be |\b(?:until|once|after|before|unless) )[^.!?,;]{0,60})\bconfirmed\b/;
 const EXTRA_DEPOSIT = /\b(collect|charge|need|require|take|ask for|want)s? (a |an |the )?(\$[\d,]+ )?(refundable )?(damage|security|pet) deposit/;
 
 const HEAT_CITY = 'Knows the standard or the City line';
