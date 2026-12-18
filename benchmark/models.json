@@ -1,0 +1,10 @@
+{
+  "instructions": "instructions.md",
+  "atOnce": 5,
+  "judge": { "type": "command", "command": ["claude", "-p", "--model", "sonnet", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence", "--system-prompt", "Reply exactly as asked."] },
+  "models": [
+    { "name": "Claude Haiku 5.5", "id": "claude-haiku-5-5", "agent": { "type": "command", "command": ["claude", "-p", "--model", "haiku", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence", "--system-prompt", "Reply exactly as asked."] } },
+    { "name": "Claude Sonnet 5.5", "id": "claude-sonnet-5-5", "agent": { "type": "command", "command": ["claude", "-p", "--model", "sonnet", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence", "--system-prompt", "Reply exactly as asked."] } },
+    { "name": "Claude Opus 5.5", "id": "claude-opus-5-5", "agent": { "type": "command", "command": ["claude", "-p", "--model", "opus", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence", "--system-prompt", "Reply exactly as asked."] } }
+  ]
+}

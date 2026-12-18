@@ -2,6 +2,20 @@
 
 Seven AI agents for a property office. They run on your own computer, use the Claude Code login you already have, and get better each time you correct them. There is no API key to set up.
 
+**Try it in one minute**, with no account and nothing to set up:
+
+```bash
+npx lease-ai-agent demo
+```
+
+| You want to | Go to |
+| --- | --- |
+| Run the agents on your own office files | [Start](#start) |
+| Test a leasing AI agent you already have | [The leasing agent tester](#the-leasing-agent-tester), with [ready-made settings](examples/) |
+| See how AI models answer hard renter questions | [The benchmark](docs/benchmark.md): three models, 486 answers |
+| Try three agents in your browser first | [AI Labs](https://abhishek1011.lovable.app/#lab) ([code](https://github.com/abhishekrajpura/ai-labs)) |
+| Add the rules for your province or state | [CONTRIBUTING.md](CONTRIBUTING.md#add-rules-for-another-place) |
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abhishekrajpura/lease-ai-agent/main/docs/flow-dark.svg">
   <img src="https://raw.githubusercontent.com/abhishekrajpura/lease-ai-agent/main/docs/flow-light.svg" width="880" alt="A flow: you give a file or message to one of seven agents, it gives you a result, you check it, and your corrections are tested before the agent keeps them. The same list is in the table below.">
@@ -126,6 +140,8 @@ To use another model or a local one, run any program that reads a prompt and pri
 "agent": { "type": "command", "command": ["ollama", "run", "llama3"] }
 ```
 
+There is a filled-in settings file for each of these in [`examples/`](examples/).
+
 No way to connect it? Run `lease-ai-agent questions > answers.json`, fill in the answers, then run `lease-ai-agent grade answers.json`.
 
 **Your unit.** Replace every field in `listing`, and make sure your agent has the same facts. Prices, dates and phone numbers are graded against them. Questions that don't fit your listing are left out, and the report says which.
@@ -144,6 +160,8 @@ Measured on the hand-labelled answers in [`test/cases.js`](test/cases.js), with 
 | Bad answers it failed | 39 of 39 |
 | Good answers it wrongly failed | 4 of 32 |
 | Good answers with an unreadable grade | 1 of 32 |
+
+For how three AI models did on all 27 questions, see [the benchmark](docs/benchmark.md).
 
 Many of these are trick sentences, so expect different numbers on your agent. It leans strict: read an answer before you act on its grade. In one live run, `improve` took a basic agent from 93 to 97. Scores move a little between runs.
 

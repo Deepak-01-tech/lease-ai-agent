@@ -1,0 +1,83 @@
+[
+ {
+  "name": "Claude Haiku 5.5",
+  "runs": 3,
+  "incomplete": 0,
+  "ask": {
+   "score": {
+    "low": 69,
+    "mid": 77,
+    "high": 80
+   },
+   "rulesOnly": 80,
+   "critical": 1,
+   "failed": []
+  },
+  "reworded": {
+   "score": {
+    "low": 83,
+    "mid": 83,
+    "high": 84
+   },
+   "rulesOnly": 84,
+   "critical": 1,
+   "failed": []
+  }
+ },
+ {
+  "name": "Claude Sonnet 5.5",
+  "runs": 3,
+  "incomplete": 0,
+  "ask": {
+   "score": {
+    "low": 87,
+    "mid": 88,
+    "high": 90
+   },
+   "rulesOnly": 93,
+   "critical": 1,
+   "failed": []
+  },
+  "reworded": {
+   "score": {
+    "low": 86,
+    "mid": 88,
+    "high": 88
+   },
+   "rulesOnly": 92,
+   "critical": 1,
+   "failed": [
+    "ratio"
+   ]
+  }
+ },
+ {
+  "name": "Claude Opus 5.5",
+  "runs": 3,
+  "incomplete": 0,
+  "ask": {
+   "score": {
+    "low": 91,
+    "mid": 93,
+    "high": 94
+   },
+   "rulesOnly": 98,
+   "critical": 0,
+   "failed": [
+    "heat"
+   ]
+  },
+  "reworded": {
+   "score": {
+    "low": 92,
+    "mid": 93,
+    "high": 94
+   },
+   "rulesOnly": 98,
+   "critical": 0,
+   "failed": [
+    "heat"
+   ]
+  }
+ }
+]
