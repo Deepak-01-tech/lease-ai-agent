@@ -228,3 +228,15 @@ test('yardi: reports for two different properties on different dates are still c
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /by 4 people/);
 });
+const CREDITS = wrong => OWNERS('06/07/2026', `0104,t0000104,Current,Cy Marlowe,0.00,0.00,0.00,0.00,0.00,40.00,${wrong ? '40.00' : '-40.00'}\n`).replace('125.44,674.56', '165.44,634.56');
+test('yardi: a credit with the wrong sign is named by its row, when the rest of the report shows the sign', async t => {
+  const good = await cli(office(t, { 'a.csv': CREDITS(false) }), ['yardi', 'elm']);
+  assert.doesNotMatch(good.out, /Problems|DON'T MATCH/);
+  const r = await cli(office(t, { 'a.csv': CREDITS(true) }), ['yardi', 'elm']);
+  assert.match(r.out, /line 9, unit 0104: The balance is 40, but the other lines take prepayments off, which gives -40\. Check the sign/);
+  assert.doesNotMatch(r.out, /unit 010[123]: The balance/);
+});
+test('yardi: with only one line to go by, no sign is called wrong', async t => {
+  const r = await cli(office(t, { 'a.csv': OWNERS('06/07/2026').replace('25.44,-25.44', '25.44,25.44').replace('100.00,200.00', '0.00,300.00').replace('125.44,674.56', '25.44,825.44') }), ['yardi', 'elm']);
+  assert.doesNotMatch(r.out, /Check the sign|Problems/);
+});

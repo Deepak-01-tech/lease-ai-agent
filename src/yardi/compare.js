@@ -28,9 +28,20 @@ function checkRoll(r, map) {
   if (r.lease_end && r.move_in && r.lease_end < r.move_in) out.push('The lease ends before the move-in date.');
   return out;
 }
+const MIN_AGREE = 2; // lines that have to show the report's usual sign before another line is called wrong
+// A report takes prepayments off the balance on every line, or adds them on every line. A line that goes the other way has the wrong sign.
+function wrongSigns(report) {
+  const has = k => report.map.includes(k);
+  if (!has('prepaid') || !has('balance') || !has('unpaid')) return [];
+  const way = r => { const off = same(r.unpaid - r.prepaid, r.balance), on = same(r.unpaid + r.prepaid, r.balance); return off === on ? null : off ? 'off' : 'on'; };
+  const told = report.records.filter(r => r.prepaid && r.unpaid !== null && r.balance !== null && way(r)), off = told.filter(r => way(r) === 'off'), on = told.filter(r => way(r) === 'on');
+  const [most, few, usual] = off.length >= on.length ? [off, on, 'off'] : [on, off, 'on'];
+  if (most.length < MIN_AGREE || few.length > most.length / 2) return [];
+  return few.map(r => ({ line: r.line, unit: r.unit, problem: `The balance is ${r.balance}, but the other lines ${usual === 'off' ? 'take prepayments off' : 'add prepayments on'}, which gives ${round2(usual === 'off' ? r.unpaid - r.prepaid : r.unpaid + r.prepaid)}. Check the sign.` }));
+}
 function rowProblems(report) {
   const check = { aging: checkAging, rentroll: checkRoll }[report.type], found = check ? report.records.flatMap(r => check(r, report.map).map(problem => ({ line: r.line, unit: r.unit, problem }))) : [];
-  if (report.type !== 'rentroll') return found;
+  if (report.type !== 'rentroll') return [...found, ...(report.type === 'aging' ? wrongSigns(report) : [])];
   const seen = new Map();
   const twice = report.records.filter(r => living(r) && r.unit).flatMap(r => { const k = `${key(r.property_code)}|${key(r.unit)}`, first = seen.get(k); seen.set(k, first || r.line); return first ? [{ line: r.line, unit: r.unit, problem: `This unit is also on line ${first}.` }] : []; });
   return [...found, ...twice];
