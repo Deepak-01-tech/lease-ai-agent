@@ -188,3 +188,43 @@ test('yardi: file endings and resident codes in names stay off the screen, and l
   assert.doesNotMatch(r.out + r.err, /zed|quill|t000123|t00155/i);
   assert.match(r.out, /a link, so it was not opened/);
 });
+
+// The layout a real Yardi "Aged Receivables Report Detail by Owner" has for a condo. Every name and number is made up.
+const OWNERS = (asOf, extra = '') => `Aged Receivables Report Detail by Owner
+Maple Court Condominium (mc123)
+Age As of: ${asOf}
+
+Unit,OwnerCode,Status,Name,Total Unpaid Charges,0-30 days,31-60 days,61-90 days,Over 90 days,Less Prepayments,Balance
+0101,t0000101,Current,Zed Quillfeather,500.00,500.00,0.00,0.00,0.00,0.00,500.00
+0102,t0000102,Current,Ada Plumtree,0.00,0.00,0.00,0.00,0.00,25.44,-25.44
+0103,t0000103,Current,Bo Finchley,300.00,0.00,0.00,0.00,300.00,100.00,200.00
+${extra}Total mc123 - Maple Court Condominium,,,,800.00,500.00,0.00,0.00,300.00,125.44,674.56
+`;
+test('yardi: reads the owner code and "Less Prepayments" the way a condo report prints them', async t => {
+  const dir = office(t, { 'a.csv': OWNERS('06/07/2026') }), r = await cli(dir, ['yardi', 'elm']);
+  assert.equal(r.code, 0, r.err);
+  assert.doesNotMatch(r.out, /Columns not used|DON'T MATCH|isn't the unpaid charges/);
+  assert.match(r.out, /Owed: \$700 by 2 people/);
+  const saved = fs.readFileSync(path.join(dir, 'output/yardi/elm-1/balances.csv'), 'utf8');
+  assert.match(saved, /t0000102/);
+  assert.match(saved, /25\.44/);
+});
+test('yardi: a credit printed as money owed is caught by the report’s own total', async t => {
+  const dir = office(t, { 'a.csv': OWNERS('06/07/2026').replace('25.44,-25.44', '25.44,25.44') }), r = await cli(dir, ['yardi', 'elm']);
+  assert.match(r.out, /ITS OWN TOTALS DON'T MATCH[\s\S]*The total printed for balance doesn't match: the lines above add up to 50\.88 more/);
+});
+test('yardi: two months of the same property are never added together', async t => {
+  const dir = office(t, { 'june.csv': OWNERS('06/07/2026'), 'july.csv': OWNERS('07/07/2026').replace('Zed Quillfeather', 'Cy Marlowe') }), r = await cli(dir, ['yardi', 'elm']);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /Nothing was saved\. Reports 1 and 2 are both aged receivables for the same property, on different dates \(2026-07-07 and 2026-06-07\)/);
+  assert.match(r.err, /--as "2=skip"/);
+  assert.doesNotMatch(r.out + r.err, /Quill|Marlowe|Plumtree/);
+  const one = await cli(dir, ['yardi', 'elm', '--as', '2=skip']);
+  assert.equal(one.code, 0, one.err);
+  assert.match(one.out, /by 2 people/);
+});
+test('yardi: reports for two different properties on different dates are still combined', async t => {
+  const dir = office(t, { 'a.csv': OWNERS('06/07/2026'), 'b.csv': OWNERS('07/07/2026').replace(/mc123/g, 'ob456').replace(/Maple Court/g, 'Oak Bend') }), r = await cli(dir, ['yardi', 'elm']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /by 4 people/);
+});

@@ -9,7 +9,7 @@ const FIELDS = {
   unit: { type: 'text', names: ['unit', 'unit code', 'unit no', 'unit number', 'unit id', 'apt', 'suite'] },
   unit_type: { type: 'text', names: ['unit type', 'floorplan', 'floor plan'] },
   sqft: { type: 'number', names: ['unit sq ft', 'sq ft', 'sqft', 'unit sqft', 'square feet', 'square footage'] },
-  resident: { type: 'text', names: ['resident', 'resident code', 'resident id', 'tenant code', 'tenant id', 'customer', 'customer code'] },
+  resident: { type: 'text', names: ['resident', 'resident code', 'resident id', 'tenant code', 'tenant id', 'customer', 'customer code', 'ownercode', 'owner code', 'owner id'] },
   name: { type: 'text', names: ['name', 'resident name', 'tenant name', 'customer name', 'tenant'] },
   status: { type: 'text', names: ['status', 'resident status', 'tenant status'] },
   market_rent: { type: 'money', names: ['market rent', 'market', 'unit market rent'] },
@@ -27,7 +27,7 @@ const FIELDS = {
   days_31_60: { type: 'money', names: ['31 60 days', '31 60', '31 60 owed', '31 to 60 days'] },
   days_61_90: { type: 'money', names: ['61 90 days', '61 90', '61 90 owed', '61 to 90 days'] },
   days_over_90: { type: 'money', names: ['over 90 days', 'over 90', 'over 90 owed', '90 days', '90', '91 days'] },
-  prepaid: { type: 'money', names: ['prepays', 'prepaid', 'prepayments', 'pre payments', 'prepayment', 'prepay'] },
+  prepaid: { type: 'money', names: ['prepays', 'prepaid', 'prepayments', 'pre payments', 'prepayment', 'prepay', 'less prepayments', 'less prepays', 'less prepaid'] },
   balance: { type: 'money', names: ['balance', 'total owed', 'net balance', 'ending balance', 'balance due', 'total balance'] },
 };
 const TYPES = { rentroll: 'rent roll', aging: 'aged receivables', leases: 'lease expirations' };

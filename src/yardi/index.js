@@ -12,7 +12,7 @@ const { climb, betterCases, right, load, save, locked } = require('../learn.js')
 const { listFiles, isPlain } = require('../onboard/index.js');
 const { saveDatabase, saveSheets } = require('../onboard/database.js');
 const { FIELDS, TYPES, matchColumns, readReport, label } = require('./read.js');
-const { sameProperties, propertiesIn, rowProblems, compare, repeats, totalsOf, chargesOf } = require('./compare.js');
+const { sameProperties, propertiesIn, rowProblems, compare, repeats, otherDates, totalsOf, chargesOf } = require('./compare.js');
 const SAMPLE = require('./sample.js');
 
 const INBOX = path.join('inbox', 'yardi'), OUTPUT = path.join('output', 'yardi');
@@ -181,6 +181,8 @@ async function yardiNow(options, [name]) {
   const types = readTypes(options.as, sheets), maps = readMaps(options.map, sheets), all = readAll(sheets, { types, maps, memory, order }), reports = sameProperties(all.filter(r => !r.problem));
   const unusedMap = maps.find(m => all.some(r => r.n === m.n && (r.skipped || !r.titles)));
   need(!unusedMap, `--map can't be used on report ${unusedMap && unusedMap.n}, because its columns couldn't be read.`);
+  const [dated] = otherDates(reports), inOrder = dated && [...dated].sort((a, b) => a.n - b.n);
+  need(!dated, dated && `Nothing was saved. Reports ${inOrder[0].n} and ${inOrder[1].n} are both ${TYPES[dated[0].type]} for the same property, on different dates (${inOrder[0].asOf} and ${inOrder[1].asOf}), so everyone would be counted twice. To use the newer one, leave the older out with --as "${dated[0].n}=skip".`);
   const twice = repeats(reports);
   need(!twice.length, `Nothing was saved. Reports ${twice.map(p => p.join(' and ')).join(', ')} hold the same people, so everyone would be counted twice. Keep the newest, and leave the other out with --as "${twice.length ? twice[0][1] : 2}=skip".`);
   const { residents, problems: across, notes } = compare(reports);

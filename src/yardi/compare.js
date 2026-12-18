@@ -79,6 +79,12 @@ function repeats(reports) {
     return both && both >= Math.min(A.size, B.size) / 2 ? [[a.n, b.n]] : [];
   }));
 }
+// Two dates of the same kind of report for the same property are the same people twice, even when owners changed in between
+function otherDates(reports) {
+  const places = r => [...new Set(r.records.map(x => key(x.property_code)))].sort().join('|');
+  const isWhole = r => r.asOf && r.records.length && r.records.every(x => x.property_code);
+  return reports.flatMap((a, i) => reports.slice(i + 1).filter(b => b.type === a.type && isWhole(a) && isWhole(b) && a.asOf !== b.asOf && places(a) === places(b)).map(b => (a.asOf < b.asOf ? [a, b] : [b, a])));
+}
 function totalsOf(reports, today) {
   const spot = (report, r) => ({ unit: r.unit, report: report.n, line: r.line });
   const rolls = reports.filter(r => r.type === 'rentroll'), agings = reports.filter(r => r.type === 'aging');
@@ -91,4 +97,4 @@ function totalsOf(reports, today) {
     many: isMany(reports), over: ends.filter(e => e.days < 0), soon: SOON.map((d, i) => ({ days: d, units: ends.filter(e => e.days >= 0 && e.days <= d && e.days > (SOON[i - 1] ?? -1)) })),
   };
 }
-module.exports = { sameProperties, propertiesIn, rowProblems, compare, repeats, totalsOf, chargesOf };
+module.exports = { sameProperties, propertiesIn, rowProblems, compare, repeats, otherDates, totalsOf, chargesOf };
