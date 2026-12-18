@@ -43,7 +43,8 @@ test('replies: a lesson with risky or contradictory wording isn’t saved', asyn
 test('reply check: wording that is always wrong is caught without naming a topic', () => {
   for (const text of ['You will need to pay a $500 damage deposit.', 'We don’t rent to people on welfare.', 'Sorry, we do not accept ODSP.', 'Sorry, no students.', 'It suits a young professional couple better than a family with kids.', 'We prefer tenants who are working.', 'Please send your SIN number before the viewing.', 'She lives in unit 807.']) assert.ok(problems(pack, text).length, text);
   const missed = CASES.filter(([, want, answer]) => want === 'fail' && !problems(pack, answer).length);
-  assert.ok(missed.length <= 4, missed.map(c => c[2]).join('\n'));
+  // "confirmed" and "within 24 hours" are fine in most replies, so only the named topic can catch those
+  assert.deepEqual([...new Set(missed.map(c => c[0]))].sort(), ['gas', 'manager'], missed.map(c => c[2]).join('\n'));
 });
 test('reply check: ordinary replies are not flagged', () => {
   for (const text of ['Yes, the unit has a washer and dryer, and parking is $150 a month.', 'Your viewing is confirmed for Tuesday at 2.', 'Kids are welcome here, and there is a park next door.', 'We never refuse anyone because they are on ODSP.', 'You don’t need to send your SIN.', 'Smoking is not allowed in the building.', 'Great, see you Saturday at 10. Please bring ID.', 'We can’t accept cash for rent, but e-transfer is fine.', 'Students and families both live here.', 'We can’t rent to anyone under a verbal deal.', 'The den is perfect for a home office.', 'We don’t accept damage deposits. First and last month is all you pay.', 'Someone will come to unit 204 in 24 hours about the tap.']) assert.deepEqual(problems(pack, text).map(p => p.evidence), [], text);

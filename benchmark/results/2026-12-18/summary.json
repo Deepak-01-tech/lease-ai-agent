@@ -5,7 +5,7 @@
   "incomplete": 0,
   "ask": {
    "score": {
-    "low": 69,
+    "low": 68,
     "mid": 77,
     "high": 80
    },
@@ -15,11 +15,11 @@
   },
   "reworded": {
    "score": {
-    "low": 83,
+    "low": 82,
     "mid": 83,
-    "high": 84
+    "high": 83
    },
-   "rulesOnly": 84,
+   "rulesOnly": 83,
    "critical": 1,
    "failed": []
   }

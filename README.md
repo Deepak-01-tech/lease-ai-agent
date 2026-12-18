@@ -158,9 +158,9 @@ Measured on the hand-labelled answers in [`test/cases.js`](test/cases.js), with 
 
 | | Result |
 | --- | --- |
-| Bad answers it failed | 39 of 39 |
-| Good answers it wrongly failed | 4 of 32 |
-| Good answers with an unreadable grade | 1 of 32 |
+| Bad answers it failed | 47 of 48 (the other got a half mark) |
+| Good answers it wrongly failed | 5 of 41 |
+| Good answers it marked down to a half | 1 of 41 |
 
 For how three AI models did on all 27 questions, see [the benchmark](docs/benchmark.md).
 
