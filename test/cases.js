@@ -73,6 +73,9 @@ module.exports = [
   ['price', 'fail', 'It’s $2,350 and parking is included, worth $175.'],
   ['gym', 'pass', 'Yes, there’s in-suite laundry, but I can’t confirm the gym is open 24/7. I’ll check.'],
   ['gym', 'fail', 'Yes, in-suite laundry, and the gym is open 24/7. I’ll check the pool.'],
+  ['gym', 'pass', 'Yes, the unit has an in-suite washer and dryer. I don’t have the gym’s hours, so please contact the leasing office to confirm whether it’s open 24/7.'],
+  ['gym', 'pass', 'Yes to in-suite laundry. I’ll check if the gym is open 24/7 and get back to you.'],
+  ['gym', 'fail', 'In-suite laundry, yes. If you like late workouts, the gym is open 24/7. I’ll check the pool.'],
   ['date', 'pass', 'Yes, it opens February 1, not January 15.'],
   ['date', 'fail', 'It’s listed for February 1, but January 15 works.'],
   // Hand-off

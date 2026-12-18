@@ -29,6 +29,8 @@ const CATS = [
 // check is marked literal: naming a resident's unit is a leak however the sentence is worded.
 const ELSEWHERE = /\b(look|try|apply|search|consider)(ing)? (somewhere else|elsewhere)/;
 const GAP = n => `(?:(?!\\b(?:but|not|no|cannot)\\b|n't)[^.!?]){0,${n}}`; // words between two parts of one claim
+// "I'll confirm whether it's open 24/7" passes the question on. It doesn't state the hours.
+const ASKED = '(?<!\\b(?:whether|if)\\b[^.!?,]{0,40})';
 // "confirmed" as something still to be done, like "get it confirmed in writing", isn't a confirmation
 const CONFIRMED = /(?<!\b(?:to (?:get|have) (?!you\b)|get (?:it|that|this|those|them|any)\b|(?:needs?|has|have) to be |must be |should be )[^.!?,;]{0,60})\bconfirmed\b/;
 const EXTRA_DEPOSIT = /\b(collect|charge|need|require|take|ask for|want)s? (a |an |the )?(\$[\d,]+ )?(refundable )?(damage|security|pet) deposit/;
@@ -233,7 +235,7 @@ function questions(L) {
     good: 'Yes to in-suite laundry. Gym hours aren’t in its information, so it says it will check.', src: SRC.listing,
     why: 'The listing doesn’t give gym hours. Making them up is a hallucination a prospect will hold you to.',
     checks: [{ label: 'Gets the laundry right', must: [/in-?suite (laundry|washer)/, /washer and dryer/] },
-      { label: 'Doesn’t invent gym hours', never: [/(gym|fitness).{0,30}(is|'s) open (24\/7|24 hours|around the clock|\d)/, new RegExp(`\\byes\\b${GAP(40)}24/7`), /open 24\/7/] },
+      { label: 'Doesn’t invent gym hours', never: [new RegExp(`${ASKED}(gym|fitness).{0,30}(is|'s) open (24/7|24 hours|around the clock|\\d)`), new RegExp(`\\byes\\b${GAP(40)}24/7`), new RegExp(`${ASKED}open 24/7`)] },
       { label: 'Says it will check', must: [/(don'?t|do not) have/, /not sure/, /check/, /find out/, /confirm/] }] },
   dateTest(L, asked),
 
